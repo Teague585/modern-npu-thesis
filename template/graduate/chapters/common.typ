@@ -46,14 +46,43 @@
 #let AlgWhile(cond, ..body) = While(kw1: "当", kw2: "时循环：", kw3: "", cond, ..body)
 #let AlgReturn(arg) = Line([*返回* #arg])
 
-#let zh-algorithm(title: none, label: none, breakable: false, inset: 0.34em, indent: 0.8em, ..body) = {
-  let alg = algorithm(
-    title: title,
-    inset: inset,
-    indent: indent,
-    line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
-    ..body,
-  )
-  let fig = if label != none { [#alg #label] } else { alg }
-  if breakable { fig } else { block(breakable: false, width: 100%, fig) }
+#let zh-algorithm(title: none, label: none, breakable: false, size: auto, inset: 0.34em, indent: 0.8em, ..body) = {
+  let alg = {
+    if size != auto {
+      set text(size: size)
+      algorithm(
+        title: title,
+        inset: inset,
+        indent: indent,
+        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        ..body,
+      )
+    } else {
+      algorithm(
+        title: title,
+        inset: inset,
+        indent: indent,
+        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        ..body,
+      )
+    }
+  }
+  // Attach label directly to figure when size == auto; otherwise wrap figure directly
+  if size != auto {
+    let inner = context {
+      show figure.where(kind: "algorithm"): set text(size: size)
+      let a = algorithm(
+        title: title,
+        inset: inset,
+        indent: indent,
+        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        ..body,
+      )
+      if label != none { [#a #label] } else { a }
+    }
+    if breakable { inner } else { block(breakable: false, width: 100%, inner) }
+  } else {
+    let fig = if label != none { [#alg #label] } else { alg }
+    if breakable { fig } else { block(breakable: false, width: 100%, fig) }
+  }
 }
