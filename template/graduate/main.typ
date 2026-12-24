@@ -1,225 +1,94 @@
-#import "/template.typ": (
-  Assign, IfElseChain, Return, While, algorithm, capfig, capsubfig, captab, equation-note, multicite, graduate-thesis, zh,
-)
+#import "/template.typ": graduate-thesis
 
 #show: graduate-thesis.with(
-  ref-par-indent: "first-line", // 参考文献段落格式："none" | "first-line" | "hanging"
-  degree: "master", // "master" | "doctor"，研究生学位级别
-  track: "professional", // "academic" | "professional"，培养类型
-  anonymous: false, // 是否开启盲审模式
-  english-writing: false, // 是否用英文写作（国际研究生论文）
-  colored-cover: true, // 是否启用彩色封面
+  ref-par-indent: "first-line",
+  degree: "master",
+  track: "professional",
+  anonymous: false,
+  english-writing: false,
+  colored-cover: true,
   info: (
-    title: ("基于 Typst 的", "西北工业大学论文模板"),
-    title-en: "This is a Northwestern Polytechnical University thesis template based on Typst",
-    student-id: "2023123456",
-    class-no: "TP311.1",
-    author: "航小天",
-    author-en: "Xiaotian Hang",
+    title: (text(tracking: -0.5pt)[数据库系统韧性量化模型及], "自动化评测方法研究"),
+    title-en: "Research on Resilience Quantification Models and Automated Evaluation Methods for Database Systems",
+    student-id: "2024262961",
+    class-no: "TP311.13",
+    author: "李天杰",
+    author-en: "Tianjie Li",
     department: "计算机学院",
-    major: "计算机科学与技术",
-    supervisor: ("张三", "教授"),
-    supervisor-en: "San Zhang",
-    submit-date: (2026, 3),
-    // 默认为全盲审模式，如果需要指定评阅人名单，可以在 info 中添加 reviewers 字段，如下所示：
-    // reviewers: (
-    //   ("xxx", "教授", "西北工业大学"),
-    //   ("yyy", "教授", "西北工业大学"),
-    // ),
+    major: "计算机技术",
+    supervisor: ("李战怀", "教授"),
+    supervisor-en: "Zhanhuai Li",
+    submit-date: (2027, 3),
+    reviewers: (
+      ("全盲评阅", "无", "无"),
+      ("全盲评阅", "无", "无"),
+      ("全盲评阅", "无", "无"),
+      ("全盲评阅", "无", "无"),
+      ("全盲评阅", "无", "无"),
+    ),
     defence-committee: (
-      date: (2026, 3, 9),
-      chairman: ("赵某某", "教授", "西北工业大学"),
+      date: (2027, 3),
+      chairman: ("", "", ""),
       members: (
-        ("周某某", "教授", "西北工业大学"),
-        ("吴某某", "副教授", "西北工业大学"),
+        ("", "", ""),
+        ("", "", ""),
+        ("", "", ""),
+        ("", "", ""),
+        ("", "", ""),
+        ("", "", ""),
       ),
-      secretary: ("郑某某", "讲师", "西北工业大学"),
+      secretary: ("", "", ""),
     ),
   ),
   abstract: (
     content: [
-      中文摘要一般应说明研究工作目的、实验方法、结果和最终结论等，而重点是结果和结论。摘要中不用图、表、化学结构式、非公知公用的符号和术语。
+      高并发在线事务处理中，数据库系统常面临资源争用、I/O 受限、网络抖动与并发锁阻塞等不利条件，即使进程保持在线，仍易出现吞吐跌落、尾延迟放大及干扰解除后的恢复拖尾。数据库系统韧性是指在给定负载、配置和资源条件下，受扰时维持关键事务处理并在影响减弱或解除后恢复至正常服务水平的能力。现有评价与诊断面临三个关键问题：一是传统在线可用率与稳态均值难以刻画退化过程及恢复拖尾，缺乏采样缺失与未确认恢复情形下的量化方法；二是动态受扰评测易受跨轮初态残留、故障中途失效与压测端采样抖动放大影响，难以兼顾多轮结果的稳定性与跨库测试成本；三是全时段混合归因易将短时波动与恢复期瓶颈转移混为一谈，难以准确解释各阶段的退化成因。
 
-      内容一般包括：从事这项研究工作的目的和意义；完成的工作（作者独立进行的研究工作及相应结果的概括性叙述）；获得的主要结论（这是摘要的中心内容）。
+      针对上述问题，本文围绕数据库韧性量化模型、面向结果稳定的自动化评测方法及阶段感知根因分析展开研究，主要工作如下：
+
+      （1）针对问题一，建立五维韧性评价模型及抗噪阶段量化方法。基于独立健康基线与响应阶段，从服务保持能力、响应时效性、低谷承受能力、恢复时间与运行平稳性五个维度刻画受扰过程；结合多检测器投票与原始序列持续恢复条件定位关键节点，给出零吞吐、采样缺失及未确认恢复下的确定性上下界。
+
+      （2）针对问题二，提出面向结果稳定的自动化评测方法并扩展本文自动化评测系统原型 ResBench。统一适配 MySQL、PostgreSQL、OceanBase 与 openGauss 四类数据库；不依赖测试得分筛选数据，通过跨轮初态检查、分段生效核验与请求耗时双重核对消除测试过程误差，使单轮结果稳定可靠，仅对固有波动或难分组合按需补测以稳定给出跨库对比结论。
+
+      （3）针对问题三，提出阶段感知的三级分层因果根因分析方法。面向 11 类不利场景，第一级先行识别进程与满盘硬故障；第二级基于两层结构因果残差分开计算作用损失占比与触发块分位证据，结合采样缺失上下界构造五态判定与安全拒答规则，并在主排序冻结后估计多瓶颈 Shapley 损失参考份额；第三级结合等待图、未决事务与执行视图细分长事务、死锁、2PC、回滚与慢查询。
+
+      实验表明：360 条含噪轨迹上，阶段量化检出 298/300 次退化并确认 238/240 次恢复，确认恢复的中位误差为 1.0 s。相对同批受控均值，过程控制将 325 次比较的保持率排序翻转由 111 降至 9 次、翻转率由 34.15% 降至 2.77%；异方差仿真刻画了轮次与暂缓判定的权衡。在 208 组故障中，根因诊断识别 60/66 组单一故障成因与 58/66 组阻塞对象，在 24 组复合故障的 23 组参考明确样本中识别 19 组受扰与恢复期瓶颈；跨库测试在页式引擎上识别 17/20 组并确认 16 组，在 OceanBase 上识别 6/10 组，验证适用边界。
     ],
-    keywords: ("关键词一", "关键词二", "关键词三", "关键词四"),
-    funding: "本研究得到某某基金（编号：   ）资助。",
+    keywords: ("数据库系统", "韧性量化", "结果稳定性", "自动化评测", "根因分析"),
   ),
   abstract-en: (
     content: [
-      English abstract content. The abstract should generally explain the purpose, experimental methods, results, and final conclusions of the research, with emphasis on the results and conclusions.
+      Under high-concurrency OLTP workloads, database systems face resource contention, I/O throttling, network jitter, and lock blocking, suffering throughput drops, tail-latency spikes, and slow recovery even while remaining online. Database system resilience is the ability to sustain critical transactions under disturbance and recover normal service once impacts subside. Three key challenges remain: (i) availability and steady-state averages fail to capture dynamic degradation, recovery tails, missing samples, or unrecovered runs; (ii) dynamic evaluation amplifies cross-run residue, fault drop-off, and driver jitter, straining stability and cost; and (iii) single-window attribution conflates transient noise with recovery-phase bottleneck shifts.
+
+      To address these issues, this thesis makes three coupled contributions:
+
+      (1) We build a weight-free five-dimensional resilience model across service retention, tail latency, trough floor, recovery time, and stability, with multi-detector voting and sustained recovery checks, deriving deterministic bounds under zero throughput, missing samples, and right-censored recovery.
+
+      (2) We propose outcome-independent process control extending our automated evaluation system prototype ResBench across MySQL, PostgreSQL, OceanBase, and openGauss. Without score filtering, cross-run initial-state checks, slotted enforcement verification, and dual timing accounting suppress process errors while allocating extra runs only to noisy or close pairs.
+
+      (3) We design a phase-aware three-tier causal diagnosis pipeline across 11 fault scenarios: Tier 1 isolates process and disk-full hard faults; Tier 2 uses two-layer structural residuals, block quantile evidence, and missing-data bounds for five-state decisions, abstention, and post-ranking Shapley shares; Tier 3 inspects lock graphs, prepared transactions, and SQL views.
+
+      Controlled tests show phase quantification detects 298/300 degradations and confirms 238/240 recoveries across 360 noisy traces at a 1.0 s median timing error. In 325 comparisons against same-batch controlled means, process control cuts retention rank inversions from 111 to 9, lowering the rate from 34.15% to 2.77%, while heteroscedastic simulations map the trade-off between run budget and deferred decisions. In 208 fault runs, diagnosis identifies 60/66 fine-grained causes and 58/66 blocking objects in single faults, resolves disturbance and recovery bottlenecks in 19 of 23 labeled runs of 24 compound faults, and finds 17/20 page-engine causes with 16 fully confirmed and 6/10 on OceanBase, clarifying cross-engine boundaries.
     ],
-    keywords: ("Keyword1", "Keyword2", "Keyword3", "Keyword4"),
-    funding: "The present work is supported by the XXX（Project No.xxx）",
+    keywords: ("Database Systems", "Resilience Quantification", "Result Stability", "Automated Evaluation", "Root Cause Analysis"),
   ),
-  // bibliography: none, // 不渲染参考文献页（正文含 @cite 时勿置 none）
-  appendix: [
-    附录是学位论文主体的补充，并不是必需的。
-
-    =
-    附录编号依次编为附录A、附录B。附录标题各占一行，按一级标题编排。每一个附录一般应另起一页编排，如果有多个较短的附录，也可接排。
-  ],
+  notation-title: "主要符号与缩略语对照表",
+  notation: include "chapters/symbols.typ",
+  appendix: none,
   acknowledgement: [
-    致谢是作者对该文章的形成作过贡献的组织或个人予以感谢的文字记载，语言要诚恳、恰当、简短。致谢内容可以包括但不限于：国家科学基金、资助研究工作的奖学金基金、合同单位、资助或支持的企业、组织或个人；协助完成研究工作和提供便利条件的组织或个人；在研究工作中提出建议和提供帮助的人；给予转载和引用权的资料、图片、文献、研究和调查的所有者；其他应感谢的组织和个人。
+    时光荏苒，在西北工业大学计算机学院求学的硕士生涯即将画上圆满句号。回首这段充实而难忘的科研与工程探索历程，每一项研究进展与每一次系统迭代都凝聚着师长、同门与家人的悉心指导和温暖支持。
+
+    首先，谨向我的导师李战怀教授致以最崇高的敬意与最诚挚的感谢！李老师治学严谨、视野宏阔，在数据库系统可靠性与数据管理领域深耕多年。从本论文的研究选题、韧性量化模型的推敲、自动化评测方法的设计，到分阶段根因诊断思路的凝练与论文的反复打磨，无不倾注了导师大量的心血。导师求真务实的学术品格与高屋建瓴的工程思维令我受益终生。同时，衷心感谢课题组陈群教授、娄颖老师、张晓教授及各位指导老师在组会研讨、基准设计、实验论证与系统实现过程中给予的宝贵建议与细致点拨。
+
+    感谢实验室并肩作战的各位同门师兄、师姐、同级伙伴与师弟、师妹们，特别是参与数据库韧性评测平台探讨与集群环境维护的课题组同学们。在多数据库容器适配、大规模受控矩阵压测及论文图表研讨的日日夜夜里，与大家的思维碰撞和互助协作为本研究的顺利完成提供了坚实支撑。
+
+    最后，深深感谢我的父母与家人。感谢你们多年如一日毫无保留的关爱、理解与鼓励，做我求学路上最温暖坚实的后盾。谨以此文献给所有关心、指导和帮助过我的人！
   ],
-  // —— 成果页（仅研究生）：bib 模式与手动模式二选一 ——
-  // bib 模式（默认）：读取 graduate/achievements.bib，按 GB/T 7714 渲染、从 [1] 连续编号；
-  //   achievements-bibliography: none 可整页关闭成果页。
-  // 手动模式：给 achievements 传 content 数组，每个元素是一条成果的完整著录文本；
-  //   条目原样输出、自动编号 [1][2]…，适合专利、获奖、项目等不便写成 bib 条目的成果。
-  //   传入后 achievements-bibliography 被忽略。
-  // achievements: (
-  //   [航小天, 李四. 面向学位论文的智能排版方法研究[J]. 计算机学报, 2026, 49(1): 1-12.], // 期刊论文
-  //   [航小天. 一种学位论文排版辅助装置: 中国, CN202610000000.0[P]. 2026-01-01.],       // 专利
-  //   [航小天. 省级科技进步奖: 一等奖. 2026.],                                        // 获奖等自由形式条目同样原样照排
-  // ),
-  // scan-declaration: none, // 不显示签字声明；默认 auto 显示内置 graduate/figures/硕博论文签字版声明.pdf
-)
-
-= 图、表、公式、算法示例
-
-== 图示例
-
-=== 单张图
-
-可以使用 `capfig()` 来创建图，支持图标题、标签等功能。如@test 所示。
-
-#capfig(
-  image("figures/QQ交流群.png", width: 25%),
-  caption: [图片测试],
-  label: <test>,
-)
-
-=== 多张图
-
-可以使用 `capsubfig()` 来创建多子图，支持子图标题、标签，以及总图标题和标签。下面是两列的两张图示例，以及两列的四张图示例。子图也可以直接引用，如@fig-sub1。
-
-#capsubfig(
-  (
-    (content: image("figures/QQ交流群.png", width: 45%), subcaption: [第一个子图说明], label: <fig-sub1>),
-    (content: image("figures/QQ交流群.png", width: 45%), subcaption: [第二个子图说明], label: <fig-sub2>),
+  achievements: (
+    [Hu P, Pan W, Jian X, Ma Z, Li T, Shen Y, Han C, Zhao Y, Li Z. ResBench: A Comprehensive Framework for Evaluating Database Resilience[C]. Companion of the 2026 International Conference on Management of Data. New York: ACM, 2026: 42-45. DOI: `10.1145/3788853.3801615`.（CCF-A 类国际学术会议 SIGMOD 2026 系统演示论文，已发表；本人负责评测框架架构设计与核心模块实现）],
+    [华为技术合作项目，数据库韧性 Benchmark 的设计与实现，2026.1#text(font: "Times New Roman")[–]2026.12，核心成员。],
   ),
-  columns: 2,
-  caption: [总图标题],
-  label: <fig-main>,
 )
 
-#capsubfig(
-  (
-    (content: image("figures/QQ交流群.png", width: 38%), subcaption: [第一个子图说明], label: <fig-sub3>),
-    (content: image("figures/QQ交流群.png", width: 38%), subcaption: [第二个子图说明], label: <fig-sub4>),
-    (content: image("figures/QQ交流群.png", width: 38%), subcaption: [第三个子图说明], label: <fig-sub5>),
-    (content: image("figures/QQ交流群.png", width: 38%), subcaption: [第四个子图说明], label: <fig-sub6>),
-  ),
-  columns: 2,
-  caption: [总图标题],
-  label: <fig-2x2>,
-  placement: top
-)
-
-== 表示例
-
-=== 三线表示例
-
-可以使用 `captab()` 来创建表格，支持表格标题、标签、列宽、横线等功能。下面是一个简单的三线表示例@timing-tlt，以及一个复杂的三线表示例@composite-performance。
-
-可以使用 `placement` 参数来设置表格位置，支持 `none`、 `top`、`bottom` 和 `auto`。其中，`none` 是默认值，表示位于本来的位置；`auto` 只是 `top` 和 `bottom` 的简单增强版，会自动选择到顶部/底部。
-
-#captab(
-  caption: [三线表标题],
-  label: <timing-tlt>,
-  placement: top,
-)[
-  | t   | 1    | 2    | 3    |
-  | --- | ---- | ---- | ---- |
-  | y   | 0.3s | 0.4s | 0.8s |
-]
-
-#captab(
-  caption: [复杂三线表示例：聚合物基复合材料的性能],
-  label: <composite-performance>,
-  hlines: (2,),   // 额外线条
-)[
-  | 材料           | 碳/环氧 | <    | 玻璃/环氧 | <    |
-  | ^              | 纵向    | 横向 | 纵向      | 横向 |
-  | 模量，GPa      | 181     | 10.3 | 38.6      | 8.3  |
-  | 压缩强度，MPa  | 1500    | 246  | 610       | 118  |
-  | 拉伸强度，MPa  | 1500    | 40   | 1062      | 31   |
-]
-
-=== 续表示例
-
-可以通过 `breakable` 参数来设置表格是否允许分页，默认为 `false`。可以通过 `size` 参数来设置表格内文字的字号，默认为五号字体。
-
-#captab(
-  caption: [三线表标题],
-  label: <timing>,
-  breakable: true,
-  size: zh(5.5),  // 手动设置为小五号
-)[
-  | t   | 1    | 2    | 3    |
-  | --- | ---- | ---- | ---- |
-  | a   | 0.3s | 0.4s | 0.8s |
-  | b   | 0.3s | 0.4s | 0.8s |
-  | c   | 0.3s | 0.4s | 0.8s |
-  | d   | 0.3s | 0.4s | 0.8s |
-  | e   | 0.3s | 0.4s | 0.8s |
-  | f   | 0.3s | 0.4s | 0.8s |
-]
-
-== 公式示例
-
-可以像 Markdown 一样写行内公式 $x + y$。
-
-引用数学公式需要加上 `eqt:` 前缀，如@eqt:energy-mass。
-
-如果需要在公式下方给出变量含义说明，可以使用 `equation-note` ：
-
-$ E = m c^2 $ <energy-mass>
-#equation-note[$E$ 为能量，$m$ 为质量，$c$ 为光速。]
-
-== 算法示例
-
-下面给出采用单独算法编号的三线表风格算法示例，见@binary-search。
-
-#algorithm(
-  title: [二分查找算法],
-  {
-    Assign[left][$0$]
-    Assign[right][len(A) - 1]
-    While(
-      [$"left" <= "right"$],
-      {
-        Assign[mid][$floor(("left" + "right") / 2)$]
-        IfElseChain(
-          [$A_"mid" = "target"$],
-          { Return[mid] },
-          [$A_"mid" < "target"$],
-          { Assign[left][$"mid" + 1$] },
-          { Assign[right][$"mid" - 1$] },
-        )
-      },
-    )
-    Return[$-1$]
-  },
-) <binary-search>
-
-= 参考文献引用示例
-
-可以像这样引用参考文献@周融2003，引用两个的文献 #multicite("图书馆", "李大伦1998")，引用三个以上的文献 #multicite(
-  "伍蠡甫",
-  "张筑生",
-  "冯西桥1998",
-  "姜锡洲",
-  "gbt16159-1996",
-  "科学技术期刊管理办法",
-  "中国大学学报论文文摘",
-  "DUBAR2013--",
-  "FOURNEY",
-)。
-
-== 二级标题
-=== 三级标题
-==== 四级标题
-===== 五级标题
-目前模板支持五级标题，不支持六级标题
+#include "chapters/ch01.typ"
+#include "chapters/ch02.typ"
