@@ -37,3 +37,23 @@
   let nums = counter(heading).at(el.location())
   link(el.location())[#nums.map(str).join(".") 节]
 }
+
+// 中文算法伪代码辅助原语（基于 @preview/algorithmic:1.0.7 原语，保留输入/输出无行号以严格对齐正文行号引用）
+#let AlgReq(body) = Line([*输入：*#body])
+#let AlgEns(body) = Line([*输出：*#body])
+#let AlgIf(cond, ..body) = If(kw1: "若", kw2: "则", kw3: "", cond, ..body)
+#let AlgElse(..body) = Else(kw1: "否则", kw2: "", kw3: "", ..body)
+#let AlgWhile(cond, ..body) = While(kw1: "当", kw2: "时循环：", kw3: "", cond, ..body)
+#let AlgReturn(arg) = Line([*返回* #arg])
+
+#let zh-algorithm(title: none, label: none, breakable: false, inset: 0.34em, indent: 0.8em, ..body) = {
+  let alg = algorithm(
+    title: title,
+    inset: inset,
+    indent: indent,
+    line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+    ..body,
+  )
+  let fig = if label != none { [#alg #label] } else { alg }
+  if breakable { fig } else { block(breakable: false, width: 100%, fig) }
+}
