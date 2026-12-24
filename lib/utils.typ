@@ -36,6 +36,7 @@
   abstract: ("摘要", "Abstract"),
   abstract-en: ("ABSTRACT", "ABSTRACT"),
   outline: ("目录", "Contents"),
+  notation: ("主要符号表", "List of Symbols"),
   references: ("参考文献", "References"),
   acknowledgement: ("致谢", "Acknowledgements"),
   appendix: ("附录", "Appendix"),

@@ -35,6 +35,8 @@
   info: (:),
   abstract: (:),
   abstract-en: (:),
+  notation: none,
+  notation-title: auto,
   acknowledgement: none,
   bibliography: auto,
   achievements-bibliography: auto,
@@ -124,6 +126,16 @@
         gap: if not graduate { (-0.5em, 0.5em) } else { (auto,) },
       )
     }
+
+    #if notation != none [
+      #let title = if notation-title == auto {
+        page-title("notation", graduate: graduate, english-writing: english-writing)
+      } else {
+        notation-title
+      }
+      #heading(level: 1, outlined: true, title)
+      #notation
+    ]
 
     #if graduate or print-mode {
       pagebreak(weak: true, to: "odd")
