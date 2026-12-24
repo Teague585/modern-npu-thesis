@@ -7,6 +7,7 @@
   anonymous: false,
   english-writing: false,
   colored-cover: true,
+  openany: true,
   info: (
     title: (text(tracking: -0.5pt)[数据库系统韧性量化模型及], "自动化评测方法研究"),
     title-en: "Research on Resilience Quantification Models and Automated Evaluation Methods for Database Systems",

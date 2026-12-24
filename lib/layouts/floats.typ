@@ -1,4 +1,4 @@
-#import "../deps.typ": algorithm-figure, cap-style, capfig-style, captab-style, i-figured, style-algorithm, zh
+#import "../deps.typ": algorithm-figure, algorithmic-body, cap-style, capfig-style, captab-style, i-figured, style-algorithm, zh
 #import "../utils.typ": 字体
 
 // 统一编号格式状态：正文 "1-1"，附录 "A-1"
@@ -13,15 +13,34 @@
   it
 }
 
-#let algorithm(title: none, ..body) = {
-  algorithm-figure(
-    title,
+#let algorithm(
+  title: none,
+  placement: none,
+  inset: 0.43em,
+  indent: 0.5em,
+  vstroke: 0pt + luma(200),
+  line-numbers: true,
+  line-numbers-format: x => [#x:],
+  horizontal-offset: 1.63640em,
+  ..body,
+) = {
+  figure(
     supplement: context {
       let en = english-writing-state.get()
       if en { [Algorithm] } else { [算法] }
     },
-    inset: 0.43em,
-    ..body,
+    kind: "algorithm",
+    caption: title,
+    placement: placement,
+    algorithmic-body(
+      indent: indent,
+      inset: inset,
+      vstroke: vstroke,
+      line-numbers: line-numbers,
+      line-numbers-format: line-numbers-format,
+      horizontal-offset: horizontal-offset,
+      ..body,
+    ),
   )
 }
 
@@ -62,12 +81,18 @@
   )
   // 本科生格式要求：算法三线表前后各空一行，与图、表的处理一致
   // 注意：必须定义在 style-algorithm 之后（后定义的 show 规则先应用），block 才会包在三线表外层
-  show figure.where(kind: "algorithm"): it => block(
-    above: if graduate { auto } else { line-height },
-    below: if graduate { auto } else { line-height },
-    breakable: true,
-    it,
-  )
+  show figure.where(kind: "algorithm"): it => {
+    if it.placement != none {
+      it
+    } else {
+      block(
+        above: if graduate { auto } else { line-height },
+        below: if graduate { auto } else { line-height },
+        breakable: true,
+        it,
+      )
+    }
+  }
 
   // 公式编号
   set math.equation(supplement: if english-writing { [Equation] } else { [式] })

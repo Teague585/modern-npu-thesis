@@ -16,16 +16,47 @@
   },
 )
 
-// 带表注三线表封装：默认对非跨页表关闭 continued-caption 以确保 Typst 稳定收敛
-#let captab-noted(note: none, breakable: false, continued-caption: auto, ..args, body) = {
+#let _normalize-placement(p) = {
+  if p == top { top + center }
+  else if p == bottom { bottom + center }
+  else { p }
+}
+
+// 带表注三线表封装：支持原生浮动定位（placement: none / auto / top / bottom），
+// 浮动时将表体与表注打包为单一不可拆浮动块，避免表与表注分离或制造半页留白
+#let captab-noted(
+  note: none,
+  breakable: false,
+  continued-caption: auto,
+  placement: none,
+  ..args,
+  body,
+) = {
   let cc = if continued-caption == auto { breakable } else { continued-caption }
-  captab(breakable: breakable, continued-caption: cc, ..args, body)
-  if note != none {
-    tab-note(note)
+  if placement != none {
+    place(
+      _normalize-placement(placement),
+      float: true,
+      block(width: 100%, breakable: false, inset: 0pt)[
+        #captab(breakable: false, continued-caption: false, placement: none, ..args, body)
+        #if note != none {
+          block(above: 15pt, below: 0pt, width: 100%, {
+            set par(first-line-indent: 0pt, leading: 5.5pt, justify: true)
+            set text(zh(5.5))
+            note
+          })
+        }
+      ],
+    )
+  } else {
+    captab(breakable: breakable, continued-caption: cc, placement: none, ..args, body)
+    if note != none {
+      tab-note(note)
+    }
   }
 }
 
-// 带图注插图封装：图注紧贴图题下方，小五号左对齐（与 captab-noted 同构，不外包 block 确保稳定收敛）
+// 带图注插图封装：图注紧贴图题下方，小五号左对齐，支持原生浮动定位
 #let fig-note(body) = block(
   above: 6pt,
   below: 11.8pt,
@@ -37,10 +68,27 @@
   },
 )
 
-#let capfig-noted(note: none, ..args, body) = {
-  capfig(..args, body)
-  if note != none {
-    fig-note(note)
+#let capfig-noted(note: none, placement: none, ..args, body) = {
+  if placement != none {
+    place(
+      _normalize-placement(placement),
+      float: true,
+      block(width: 100%, breakable: false, inset: 0pt)[
+        #capfig(placement: none, figure-above: 0pt, figure-below: 0pt, ..args, body)
+        #if note != none {
+          block(above: 6pt, below: 0pt, width: 100%, {
+            set par(first-line-indent: 0pt, leading: 5.5pt, justify: true)
+            set text(zh(5.5))
+            note
+          })
+        }
+      ],
+    )
+  } else {
+    capfig(placement: none, ..args, body)
+    if note != none {
+      fig-note(note)
+    }
   }
 }
 
@@ -70,6 +118,7 @@
   title: none,
   label: none,
   breakable: false,
+  placement: none,
   size: auto,
   inset: 0.34em,
   indent: 0.8em,
@@ -84,32 +133,21 @@
       [#(x - 2 - skipped):]
     }
   }
-  let alg = {
-    if size != auto {
-      set text(size: size)
-      algorithm(
-        title: title,
-        inset: inset,
-        indent: indent,
-        line-numbers-format: num-fmt,
-        ..body,
-      )
-    } else {
-      algorithm(
-        title: title,
-        inset: inset,
-        indent: indent,
-        line-numbers-format: num-fmt,
-        ..body,
-      )
-    }
-  }
-  // Attach label directly to figure when size == auto; otherwise wrap figure directly
+  let alg = algorithm(
+    title: title,
+    placement: placement,
+    inset: inset,
+    indent: indent,
+    line-numbers-format: num-fmt,
+    ..body,
+  )
+  // Attach label directly to figure; when floating (placement != none), do not wrap in block
   if size != auto {
     let inner = context {
       show figure.where(kind: "algorithm"): set text(size: size)
       let a = algorithm(
         title: title,
+        placement: placement,
         inset: inset,
         indent: indent,
         line-numbers-format: num-fmt,
@@ -117,9 +155,9 @@
       )
       if label != none { [#a #label] } else { a }
     }
-    if breakable { inner } else { block(breakable: false, width: 100%, inner) }
+    if placement != none or breakable { inner } else { block(breakable: false, width: 100%, inner) }
   } else {
     let fig = if label != none { [#alg #label] } else { alg }
-    if breakable { fig } else { block(breakable: false, width: 100%, fig) }
+    if placement != none or breakable { fig } else { block(breakable: false, width: 100%, fig) }
   }
 }

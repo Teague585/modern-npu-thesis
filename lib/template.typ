@@ -32,6 +32,7 @@
   english-writing: false,
   colored-cover: false,
   print-mode: false,
+  openany: false,
   info: (:),
   abstract: (:),
   abstract-en: (:),
@@ -92,6 +93,7 @@
     degree: degree,
     english-writing: english-writing,
     print-mode: print-mode,
+    openany: openany,
   )
 
   // 4. 前置部分（摘要、目录）
@@ -104,6 +106,7 @@
       outline-title: page-title("abstract", graduate: graduate),
       outlined: graduate,
     )
+    #if graduate or print-mode { pagebreak(weak: true, to: "odd") }
     #abstract-page(
       abstract: abstract-en,
       keyword-label: if graduate { "Key words" } else { "KEY WORDS" },
@@ -115,6 +118,7 @@
       outlined: graduate,
     )
 
+    #if graduate or print-mode { pagebreak(weak: true, to: "odd") }
     #{
       let outline-title = page-title("outline", graduate: graduate, english-writing: english-writing)
       outline-page(
@@ -128,6 +132,7 @@
     }
 
     #if notation != none [
+      #if graduate or print-mode { pagebreak(weak: true, to: "odd") }
       #let title = if notation-title == auto {
         page-title("notation", graduate: graduate, english-writing: english-writing)
       } else {
@@ -210,16 +215,17 @@
   }
 
   if graduate {
-    pagebreak(weak: true, to: "odd")
+    pagebreak(weak: true, to: if not openany { "odd" })
   }
 
   // 尾部独立页面（声明、封底）：统一无页眉页脚、无边距
   set page(margin: 0pt, header: none, footer: none)
 
   if scan-declaration == auto and graduate {
-    page[
-      #image("../template/graduate/figures/硕博论文签字版声明.pdf")
-      #box(width: 0pt, height: 0pt)
+    page(
+      background: image("../template/graduate/figures/硕博论文签字版声明.pdf", width: 100%, height: 100%),
+    )[
+      #box(width: 1pt, height: 1pt)
     ]
   }
 

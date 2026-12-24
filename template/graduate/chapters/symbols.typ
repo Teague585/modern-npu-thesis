@@ -7,7 +7,7 @@
     columns: columns,
     stroke: none,
     align: left + horizon,
-    inset: (x: 4pt, y: 4.5pt),
+    inset: (x: 3.5pt, y: 4.3pt),
     table.hline(stroke: 1.5pt),
     ..body,
     table.hline(stroke: 1.5pt),
@@ -20,7 +20,7 @@
 ]
 
 #sym-table(
-  columns: (24.5%, 1fr, 14%),
+  columns: (22%, 1fr, 14%),
   (
     table.header(
       [*符号*], [*含义说明*], [*主要出现章*],
