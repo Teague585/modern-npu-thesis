@@ -41,6 +41,7 @@
         #captab(breakable: false, continued-caption: false, placement: none, ..args, body)
         #if note != none {
           block(above: 15pt, below: 0pt, width: 100%, {
+            set align(left)
             set par(first-line-indent: 0pt, leading: 5.5pt, justify: true)
             set text(zh(5.5))
             note
@@ -77,6 +78,7 @@
         #capfig(placement: none, figure-above: 0pt, figure-below: 0pt, ..args, body)
         #if note != none {
           block(above: 6pt, below: 0pt, width: 100%, {
+            set align(left)
             set par(first-line-indent: 0pt, leading: 5.5pt, justify: true)
             set text(zh(5.5))
             note

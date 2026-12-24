@@ -17,12 +17,17 @@
 
 本文考察的不利因素涵盖配额收紧、后台争抢等受限条件，也包含流量突增、进程中断等突发事件。各类因素的实际破坏程度取决于作用对象、施加强度与持续时长。#ref(<tab-ch3-1>) 按作用对象归纳了五类代表性不利因素及业务后果。实际运行中多类因素可能并发或交织，彼此不预设互斥。
 
+外部干扰类型与数据库内部退化机制并非一一对应关系。突发高并发可能同时诱发 CPU 争用、日志刷盘排队与行锁等待。外部限制解除后，积压请求或脏页刷盘仍会拖慢服务回升。大量线上慢故障虽不触发进程退出告警，却已造成显著业务降级#cite(<Lu2025SlowFault>)。因此，本章以客户端实测的有效服务表现作为直接量化依据，映射关系见 #ref(<tab-ch3-2>)。宿主机资源与内核等待指标则用于核实干扰生效及解释退化成因。
+
 #captab(
   caption: [代表性不利因素及其业务影响],
   label: <tab-ch3-1>,
+  placement: top,
   continued-caption: false,
-  columns: (21%, 30%, 22%, 1fr),
+  columns: (21.5%, 33%, 22%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
+  size: zh(5.5),
+  inset: (x: 3.5pt, y: 4pt),
 )[
   | *类别* | *典型不利因素* | *主要作用对象* | *可能出现的业务后果* |
   | --- | --- | --- | --- |
@@ -33,11 +38,10 @@
   | 事务访问与执行 | 热点集中、长事务持锁、大量回滚与重试 | 事务、访问对象及等待关系 | 阻塞、重复执行开销或服务波动 |
 ]
 
-外部干扰类型与数据库内部退化机制并非一一对应关系。突发高并发可能同时诱发 CPU 争用、日志刷盘排队与行锁等待。外部限制解除后，积压请求或脏页刷盘仍会拖慢服务回升。大量线上慢故障虽不触发进程退出告警，却已造成显著业务降级#cite(<Lu2025SlowFault>)。因此，本章以客户端实测的有效服务表现作为直接量化依据，映射关系见 #ref(<tab-ch3-2>)。宿主机资源与内核等待指标则用于核实干扰生效及解释退化成因。
-
 #captab(
   caption: [数据库服务属性与观测映射],
   label: <tab-ch3-2>,
+  placement: top,
   continued-caption: false,
   columns: (21%, 33%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -90,6 +94,7 @@
   image("../figures/ch3_01_baseline_time.pdf", width: 92%),
   caption: [健康基线与时间参照示意图],
   label: <fig-ch3-baseline-time>,
+  placement: bottom,
 )
 
 === 关键响应节点与多形态表示 <sec:3-2-2>
@@ -100,6 +105,7 @@
   image("../figures/ch3_02_node_stages.pdf", width: 94%),
   caption: [响应关键节点与阶段划分示意图],
   label: <fig-ch3-node-stages>,
+  placement: bottom,
 )
 
 在 #ref(<fig-ch3-node-stages>) 单谷模型之上，实际受扰过程常呈现更复杂的形态。#ref(<fig-ch3-complex-response>) 给出了三类典型复杂形态的处理规则。第一类是低谷停滞平台，直接在原始序列做时间积分即可同时计入跌落深度与停滞时长。第二类是回升途中短暂冲高又回落的假恢复，系统通过持续恢复窗达标占比与低谷顺序约束联合过滤。第三类是直至观察终点 $t_"end"$ 仍未回到正常水位的慢恢复情形。此时固定窗口保持率与尾延迟照常计算，并在采样完整时给出恢复时间大于已观察时长的确定性下界。
@@ -108,6 +114,7 @@
   image("../figures/ch3_03_complex_response.pdf", width: 94%),
   caption: [复杂响应形态及其过程表示示意图],
   label: <fig-ch3-complex-response>,
+  placement: bottom,
 )
 
 === 固定观察窗口与累计损失 <sec:3-2-3>
@@ -122,6 +129,7 @@ $ q(t) = (P(t)) / P_0, quad q_c (t) = min(1, max(0, q(t))), quad A_Omega = 1 / (
   image("../figures/ch3_04_fixed_loss.pdf", width: 96%),
   caption: [固定观察窗口与相对吞吐损失示意图],
   label: <fig-ch3-fixed-loss>,
+  placement: bottom,
 )
 
 == 数据库韧性五维评价模型 <sec:3-3>
@@ -150,6 +158,7 @@ $ q(t) = (P(t)) / P_0, quad q_c (t) = min(1, max(0, q(t))), quad A_Omega = 1 / (
   image("../figures/ch3_five_dimensions.pdf", width: 96%),
   caption: [数据库韧性五维评价模型结构],
   label: <fig-ch3-eight-dimensions>,
+  placement: bottom,
 )
 
 === 服务保持与响应时效性度量 <sec:3-3-1>
@@ -164,6 +173,7 @@ $ R_"srv" = 1 / H_Omega integral_Omega q_c (t) dif t = 1 / H_Omega sum_(i: B_i s
   image("../figures/ch3_srv_retention_compare.pdf", width: 96%),
   caption: [服务保持能力的优劣响应对比示意图],
   label: <fig-ch3-srv-retention>,
+  placement: bottom,
 )
 
 （2）响应时效性。受扰平稳期每秒可完成数千笔快请求，重度拥塞低谷期每秒仅完成数十笔慢请求。若将全窗口请求混求总体 P95，平稳段的海量快请求便会淹没低谷慢请求。为此，本文先按等长子区间提取局部 P95，再按时长等权汇总。系统从起点 $t_a$ 按步长 $h_L$ 切分时长为 $ell_i$ 的子区间 $J_i$，按完成时刻归集成功请求。各子区间取升序第 95% 分位向上取整位置的样本作为尾延迟 $L_(95,i)$。筛选采样完整且样本数不少于 $n_L$ 的合格子区间构成集合 $cal(I)_L$，定义时间加权尾延迟放大倍数 $D_"lat"$：
@@ -178,6 +188,7 @@ $ D_"lat" = (sum_(i in cal(I)_L) ell_i L_(95,i)) / (L_(95,0) sum_(i in cal(I)_L)
   image("../figures/ch3_lat_responsiveness_compare.pdf", width: 96%),
   caption: [响应时效性的分区尾延迟优劣对比示意图],
   label: <fig-ch3-lat-responsiveness>,
+  placement: bottom,
 )
 
 === 低谷承受与恢复及平稳性度量 <sec:3-3-2>
@@ -192,6 +203,7 @@ $ R_"floor" = min_(u in [t_a, t_b - h_F]) 1 / h_F integral_u^(u + h_F) q_c (t) d
   image("../figures/ch3_trough_floor_compare.pdf", width: 96%),
   caption: [低谷承受能力的优劣对比示意图],
   label: <fig-ch3-trough-floor>,
+  placement: bottom,
 )
 
 （2）恢复时间。恢复时间 $T_"rec"$ 度量从退化起点 $t_0$ 到恢复确认时刻 $t_c$ 经历的总秒数，越小代表恢复越迅速：
@@ -208,6 +220,7 @@ $ T_"rec" = t_c - t_0, quad t_c = t_r . $ <eq-3-5>
   image("../figures/ch3_recovery_duration.pdf", width: 96%),
   caption: [恢复时间与辅助时长的关系],
   label: <fig-ch3-disturbance-period>,
+  placement: bottom,
 )
 
 （3）运行平稳性。受扰下跌与恢复爬坡期间吞吐本身单调升降，直接求全窗标准差会把顺畅恢复斜率误算成剧烈抖动。为剥离单调趋势并专门度量锯齿振荡，系统从起点 $t_a$ 按块宽 $h_V$ 切分无重叠时间块 $B_b^V$，记块中心为 $tau_b$。筛选无缺失且有效点数不少于 $n_V$ 的合格块构成集合 $cal(B)_V$。最少点数门槛 $n_V$ 至少取 3 以保证拟合自由度充足，默认设为 10。随后在各合格块内以采样桶中点 $overline(t)_i$ 为自变量，对未封顶归一化吞吐拟合加权最小二乘趋势直线：
@@ -226,6 +239,7 @@ $ V_"sta" = sqrt((sum_(b in cal(B)_V) sum_(i in B_b^V) Delta t_i e_i^2) / (sum_(
   image("../figures/ch3_stability_compare.pdf", width: 96%),
   caption: [运行平稳性的局部趋势与波动优劣对比示意图],
   label: <fig-ch3-stability>,
+  placement: bottom,
 )
 
 === 多轮离散度与连续冲击特征 <sec:3-3-3>
@@ -235,6 +249,7 @@ $ V_"sta" = sqrt((sum_(b in cal(B)_V) sum_(i in B_b^V) Delta t_i e_i^2) / (sum_(
 #captab(
   caption: [独立重复与连续冲击的统计区别],
   label: <tab-ch3-5>,
+  placement: bottom,
   continued-caption: false,
   columns: (15%, 42%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -271,6 +286,7 @@ $ beta_"seq" = (sum_(m=1)^n (m - overline(m)) (R_"srv"^((m)) - overline(R)_"srv"
   image("../figures/ch3_five_framework.pdf", width: 98%),
   caption: [性能时序分析与韧性量化方法框架],
   label: <fig-ch3-analysis-framework>,
+  placement: bottom,
 )
 
 === 采样有效性检查与基线估计 <sec:3-4-1>
@@ -316,6 +332,7 @@ $ P_0 = limits(op("median"))_(t in B) P(t), quad sigma_B = 1.4826 limits(op("med
   image("../figures/ch3_12_node_identification.pdf", width: 96%),
   caption: [原始时序到阶段节点的识别过程示意图],
   label: <fig-ch3-node-identification>,
+  placement: bottom,
 )
 
 （3）在原始序列上核实退化起点与谷底时刻。主路径仅扫描共识邻域 $C_"vote" plus.minus epsilon$ 确认 $(hat(t)_0^"main", hat(t)_r^"main")$；若 $C_"gap"$ 非空，则同步在 $(C_"vote" union C_"gap") plus.minus epsilon$ 执行只读影子核查得 $(hat(t)_0^"aux", hat(t)_r^"aux")$ 且不改写主结果。首个连续 5 点全有效、首秒不高于 $(1 - delta) P_0$ 且低位占比达 $eta_d$ 的时刻确认为起点，按输入十进制精度比较。
@@ -344,6 +361,7 @@ $ min_(t in [s, s + W_r), M(t) = 1) P(t) >= P_min (t_0, s) - 3 sigma_B, quad P_m
   image("../figures/ch3_13_recovery_confirmation.pdf", width: 90%),
   caption: [持续恢复判定与确认时刻示意图],
   label: <fig-ch3-recovery-confirmation>,
+  placement: bottom,
 )
 
 对 $t_0$ 之后的候选边界，系统截取宽 $W_r$ 的确认窗，统计原始吞吐达到恢复门槛水位的累计时间占比 $F_r$。按时间升序逐秒扫描候选起点，默认“窗口达标确认”要求合格恢复窗同时满足四项条件。前两项为窗口无缺失且起始秒率先达标，后两项为达标占比 $F_r$ 达到门槛 $eta_r$ 且确认窗内满足低谷顺序约束（在线严格场景可叠加 3.4.3 节所述严格确认加固条件）。首个合格起点记为 $t_s$，确认窗末端即确认为恢复完成时刻 $t_r$。直至截止时刻 $t_"end"$ 仍无合格窗时，按计算失败、观测不足与未达标的优先级登记原因。
@@ -398,6 +416,7 @@ $ min_(t in [s, s + W_r), M(t) = 1) P(t) >= P_min (t_0, s) - 3 sigma_B, quad P_m
 #zh-algorithm(
   title: [离线阶段节点联合判定与状态输出算法],
   label: <alg-ch3-1>,
+  placement: bottom,
   {
     AlgReq[业务序列${(B_i, P_i, M_i)}$，健康窗$B$，观察窗$Omega = [t_a, t_b)$，延伸$W_"pre"$与 #ref(<tab-ch3-7>) 参数]
     AlgEns[响应段集$cal(R)_"seg"$，剩余记录$cal(U)_"rem"$，基线$(P_0, sigma_B)$及保持率/损失]
@@ -431,6 +450,7 @@ $ min_(t in [s, s + W_r), M(t) = 1) P(t) >= P_min (t_0, s) - 3 sigma_B, quad P_m
   image("../figures/fig_a_06.pdf", width: 88%),
   caption: [离线阶段节点联合判定与状态输出算法流程图],
   label: <fig-ch3-joint-flowchart>,
+  placement: bottom,
 )
 
 == 指标离散计算与缺失数据上下界 <sec:3-5>
@@ -493,6 +513,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
   image("../figures/ch3_15_observation_states.pdf", width: 92%),
   caption: [不同观测状态下的韧性量化示意图],
   label: <fig-ch3-observation-states>,
+  placement: bottom,
 )
 
 （2）观察结束未恢复时的耗时下界。至 $t_"end"$ 仍无恢复窗达标时，未来合格窗必收尾于 $t_"end"$ 之后，据此导出 $T_"rec" > t_"end" - t_0$。该下界与跨库可比点值仅在健康参照、20 点有效段与起点均确认，状态为“起点可信”且 $[t_0, t_"end")$ 无缺失时成立。多口径截断核对分独立重估、满窗回顾与在线冻结首锚三轨（空分母误差置空，缺测前缀仅记未恢复），余量定义为全窗恢复耗时减截断下界（起点一致时即全窗确认时刻减截断截止时刻 $t_r^"full" - t_"end"$）。
@@ -537,6 +558,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
   image("../figures/ch3_16_exp_profiles.pdf", width: 99%),
   caption: [受控累计缺口与扩展形态下的含波动响应及分区尾延迟演化],
   label: <fig-ch3-exp-profiles>,
+  placement: bottom,
 )
 
 #captab(
@@ -567,10 +589,11 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab-noted(
   caption: [阶段识别外部对比方法与核心组件消融的误差（秒）、完整性及单核耗时],
   label: <tab-ch3-13>,
+  placement: top,
   columns: (23.5%, 14.5%, 14.5%, 8%, 8%, 14.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.8pt),
+  inset: (x: 2.5pt, y: 4.5pt),
   note: [注：a) MAE列单位为秒，括号内为有效样本数$n$（PELT确认分母仅188条，与本文238条不同，须结合漏检同读）；b) 单核耗时列报告预热后的均值与括号内中位数，其中 Dynp 重复计时 3 次、其余方法重复 5 次，仅作计算量级参考；c) “健康/部分误报”斜杠前后分别对应 60 条健康样本与 60 条部分恢复样本的误报次数，“假恢复”按$t_r < t_r^* - 32 "s"$且$[t_r, t_r^*)$至少3点低于母曲线真值阈值$0.90 B_"true" = 900$计（改用逐轨估计阈值$0.90 hat(P)_0$复核本批11行总数不变），并与 3.6.4 节$>= 20 "s"$对抗口径区分。],
 )[
   | *方法与消融配置* | *起点MAE/s(n)* | *确认MAE/s(n)* | *假恢复* | *未定位* | *健康/部分误报* | *单核耗时/ms* |
@@ -598,6 +621,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
   image("../figures/ch3_17_exp_localization.pdf", width: 96%),
   caption: [定位误差分布（横轴附各方法确认样本数 $n$）、参数敏感性与连续冲击顺序趋势],
   label: <fig-ch3-exp-localization>,
+  placement: bottom,
 )
 
 按逐条互斥标签将 $360$ 条变体轨迹拆分为纯低噪（$120$ 条）、纯中噪（$93$ 条）、纯高噪（$90$ 条）与突发尖峰干扰组（$57$ 条，完整、部分与健康分别为 $41$、$11$、$5$ 条）。其中 $50$ 条受扰前导尖峰簇按写入规则归组；$24$ 号种子高噪缓坡经二次覆盖后负尖峰已截浅至 $955$，故不称各例保留同幅毛刺，且定向压力形态不推自然发生率。
@@ -607,6 +631,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab-noted(
   caption: [不同噪声强度与突发抖动下多检测器方法与单一检测器的定位鲁棒性对比],
   label: <tab-ch3-noise-robust>,
+  placement: top,
   columns: (27%, 14.5%, 14.5%, 16%, 14%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
@@ -649,6 +674,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab(
   caption: [零值、缺失与未恢复的边界验证],
   label: <tab-ch3-14>,
+  placement: bottom,
   continued-caption: false,
   columns: (16%, 38%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -672,6 +698,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab(
   caption: [评价时间尺度对同一波动曲线的影响],
   label: <tab-ch3-15>,
+  placement: top,
   continued-caption: false,
   columns: (25%, 15%, 36%, 1fr),
   align: (left + horizon, center + horizon, left + horizon, center + horizon),
