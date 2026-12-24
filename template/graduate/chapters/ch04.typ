@@ -18,14 +18,16 @@
 但所列代表性工作多面向稳态压测或单次缺陷触发，未同时报告持续受扰下的活跃路径命中校验与慢恢复长尾保留机制。借鉴可复现评测原则#cite(<Papadopoulos2021Methodology>)与故障注入方法#multicite("LDFI2015", "Flipse2026Reynard")，依托本文自动化评测系统原型 ResBench#cite(<Hu2026ResBench>)，本章构建了面向结果稳定的五层解耦评测体系。该系统原型#cite(<Hu2026ResBench>)已具备多库压测调度流程与八维评分界面。本文在此底座上将评价指标重构为保留物理量纲与缺失未恢复上下界的五维模型。同时评测链路新增了跨轮初态分布检查、26 槽分段生效核验、请求笔数耗时守恒核对与动态轮次分配模块，划分见 #ref(<fig-ch4-overview>) 与 #ref(<tab-ch4-3>)。
 
 #capfig(
-  image("../figures/ch4_module_overview.pdf", width: 98%),
+  image("../figures/ch4_module_overview.pdf", width: 90%),
   caption: [评测系统原型模块总览],
   label: <fig-ch4-overview>,
+  placement: bottom,
 )
 
 #captab(
   caption: [本文自动化评测系统原型ResBench子系统职责与独立研发增量对照],
   label: <tab-ch4-3>,
+  placement: bottom,
   continued-caption: false,
   columns: (17%, 12.5%, 27.5%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
@@ -58,22 +60,24 @@ $ a = (m, x, u, tau, Phi, kappa) . $ <eq-4-1>
 
 依托该模型，该原型构建了运行环境与数据库协议双注入通道，覆盖 #ref(<fig-ch4-4>) 所示的 11 类不利场景。运行环境通道联合 ChaosBlade、容器 cgroup v2 与内核命令施加 6 类外部限制。前四类包括 CPU 争用限核、内存挤压回收、块设备 I/O 限速与磁盘分区写满。后两类为业务网卡延迟丢包，以及主进程暂停或目录权限剥夺。
 
-数据库协议通道通过自研组件 DBChaos 建立独立辅助 JDBC 会话，构造 5 类库内异常。前两类为连接池占满与显式长事务持锁阻塞。后三类涵盖热点循环死锁、批量回滚与 2PC/XA 占锁、以及全表扫描与多版本膨胀。注入前控制节点先校验参数与路径，代理先将故障动作标识持久化写入本地日志再记录本地执行句柄。这确保了控制链路闪断时仍能凭本地日志可靠卸载限制。
-
 #capfig(
-  image("../figures/ch4_scenario_scope.pdf", width: 96%),
+  image("../figures/ch4_scenario_scope.pdf", width: 88%),
   caption: [不利场景组织与验证范围],
   label: <fig-ch4-4>,
+  placement: bottom,
 )
+
+数据库协议通道通过自研组件 DBChaos 建立独立辅助 JDBC 会话，构造 5 类库内异常。前两类为连接池占满与显式长事务持锁阻塞。后三类涵盖热点循环死锁、批量回滚与 2PC/XA 占锁、以及全表扫描与多版本膨胀。注入前控制节点先校验参数与路径，代理先将故障动作标识持久化写入本地日志再记录本地执行句柄。这确保了控制链路闪断时仍能凭本地日志可靠卸载限制。
 
 单轮测试的时间协议如 #ref(<fig-ch4-6>) 所示。容器启动并通过表行数校验后，驱动节点与受测宿主机对齐公共时钟起点 $t_"orig"$，先执行 50 s 满并发预热进入稳态。随后系统在 50 s 至 170 s 的健康窗口 $B$ 内提取健康基线并执行跨轮初态核查。预留 10 s 判定缓冲后，系统于 180 s 进入至 600 s 的观察窗口 $Omega$，完整捕获恢复后期刷脏回落。
 
 全周期内跨层采集链路同步获取三层运行轨迹。客户端利用本地单调时钟逐笔记录事务起止纳秒时间戳、事务类型与五类终态。数据库内核层通过带超时的只读连接，周期抓取活跃会话数、连接占用率、锁等待边、缓冲或转储水位及文件等待耗时。宿主机与容器层采集 CPU 利用率、NVMe 读写延迟、TCP 重传丢包及 cgroup v2 配额与压力停顿指标 PSI。三层数据按公共时间轴对齐归档，供初态核查与根因诊断调用。
 
 #capfig(
-  image("../figures/ch4_review_timeline.pdf", width: 96%),
+  image("../figures/ch4_review_timeline.pdf", width: 88%),
   caption: [业务负载、扰动与观测的协同时序示意图],
   label: <fig-ch4-6>,
+  placement: bottom,
 )
 
 === 双机隔离部署与多数据库适配 <sec:4-1-3>
@@ -83,9 +87,10 @@ $ a = (m, x, u, tau, Phi, kappa) . $ <eq-4-1>
 受测数据库宿主机仅运行独占固定 cgroup 配额的单一数据库容器、低开销执行代理与只读指标探针。如 #ref(<fig-ch4-14>) 所示，CPU 争用、内存挤压与进程信号进入容器内施加。块设备限速、网卡延迟丢包与磁盘占满则在宿主机内核侧实施。当容器内的数据库失去响应时，宿主机仍可通过独立的控制路径撤除限制。
 
 #capfig(
-  image("../figures/fig_a_10.pdf", width: 100%),
+  image("../figures/fig_a_10.pdf", width: 90%),
   caption: [评测系统原型主从分布式部署与容器宿主机分流注入拓扑图],
   label: <fig-ch4-14>,
+  placement: bottom,
 )
 
 在此基础上，该原型统一完成了四款代表性异构数据库内核的标准化接入。其中 MySQL 采用 B+ 树原地更新存储，PostgreSQL 采用堆表多版本引擎。openGauss 采用线程池并发架构，OceanBase 在单节点评测中代表采用 LSM-Tree 追加写与后台转储机制的存储内核#cite(<Yang2022OceanBase>)，适配策略见 #ref(<tab-ch4-db-adapt>)。物理快照还原通常保留 PostgreSQL 表对象 OID，但逻辑重建测试表或执行 `TRUNCATE`、`VACUUM FULL` 等表重写操作均会改变底层物理文件号 `relfilenode`。静态写死旧路径极易导致存储故障偏离真实活跃分区。
@@ -95,6 +100,7 @@ $ a = (m, x, u, tau, Phi, kappa) . $ <eq-4-1>
 #captab(
   caption: [四类数据库的核心机制差异与系统原型适配处理],
   label: <tab-ch4-db-adapt>,
+  placement: bottom,
   continued-caption: false,
   columns: (16%, 27%, 28%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
@@ -153,9 +159,10 @@ $ <eq-4-3-decomp>
 上述三条准则将质量把关从事后删点前移至在线客观过程核查。围绕上述准则构建的全流程误差控制与动态轮次调度框架如 #ref(<fig-ch4-variance-loop>) 所示。该框架依次经跨轮初态检查、故障生效分段核验、低干扰采样双重核对与动态轮次分配四个环节形成质量闭环。
 
 #capfig(
-  image("../figures/ch4_variance_control.pdf", width: 99%),
+  image("../figures/ch4_variance_control.pdf", width: 90%),
   caption: [多轮韧性评测中的波动来源与过程控制],
   label: <fig-ch4-variance-loop>,
+  placement: bottom,
 )
 
 == 跨轮初态检查与故障核验 <sec:4-3>
@@ -191,6 +198,7 @@ $ <eq-4-5-conformal>
 #zh-algorithm(
   title: [跨轮初态检查算法],
   label: <alg-ch4-mmd>,
+  placement: bottom,
   {
     AlgReq[待检轮健康窗口四维数据$cal(Z)_B^((r))$、正常参照池${cal(Z)_B^((m))}_(m=1)^M$、判定阈值$(eta_"base", alpha_"init", delta_"mmd")$]
     AlgEns[初态合格标记$Phi_"init"^((r)) in {0, 1}$、平均分布距离$S_r^((r))$与距离排名比例$p_"init"^((r))$；若前置检查未通过，则分布距离与排名比例记为未计算]
@@ -207,9 +215,10 @@ $ <eq-4-5-conformal>
 通过初态检查并于第 180 s 下发注入指令后，外部工具返回成功回执并不代表故障在整段作用期内持续命中活跃读写路径#multicite("Lu2025SlowFault", "Zhang2021ChaosMachine")。如 #ref(<fig-ch4-9>) 所示，当前端业务吞吐未出现明显跌落时，必须区分两种截然不同的物理事实。只有底层只读探针核实限制规则持续在位且活跃读写路径确实承受了流量压制，才能确认数据库具备真实的抗冲击保持能力。反之，若限速目录绑偏在无流量的空分区上，或执行代理中途退出导致限制提前脱落，冲击剂量便已严重不足。此时若仅凭启动时刻的一次返回码收纳档案，就会混入严重的生效剂量误差。
 
 #capfig(
-  image("../figures/ch4_joint_evidence.pdf", width: 98%),
+  image("../figures/ch4_joint_evidence.pdf", width: 88%),
   caption: [作用证据与业务响应的联合解释],
   label: <fig-ch4-9>,
+  placement: bottom,
 )
 
 故障注入命令下发后，为在不中途改动预设故障强度 $u$ 的前提下核实限制规则在整段作用期内持续生效，系统按固定采样周期将故障作用期 $Omega_"inj"$ 切分为 $N_"slot"$ 个互不重叠的时间槽 $s_k$，末尾不足一整槽的部分按作用期终点截断。控制节点按时间槽调度只读探针开展周期核验，流程如 #ref(<fig-ch4-10>) 所示。每个时间槽仅采纳本时段内采回的首份探针记录，并将单槽状态互斥归入五类：$S_k in {upright(P)_"hit", upright(P)_"ex", upright(N), upright(U), upright(E)}$。
@@ -221,9 +230,10 @@ $ Phi_"act"^"hit" (s_k) = bold(1){t_"obs" (s_k) in [t_(k,0), t_(k,1))} dot Phi_"
 在此基础上，系统显式定义单槽五态判别规则。当 $Phi_"act"^"hit" (s_k) = 1$ 且装置挂载路径与设定配额强度均在位时，单槽记为实际施压命中 $upright(P)_"hit"$。当显式观测总流量与命中流量均为零时，仅当探针按时采回、装置在位且同时间窗具备合法量程内的独立停服或全缓存命中证据，方可记为豁免有效槽 $upright(P)_"ex"$。其中，停服证据采纳标准终止或暂停信号以及 1 至 255 范围内的 POSIX 非零退出码，缺少映射表的私有码在离线核验中默认拒收；全缓存命中证据对应 95% 至 100% 满盘或页缓存零未命中情形。其余在位空转或未在位记为未生效 $upright(N)$，超时或报错记为 $upright(U) "/" upright(E)$，这三类状态均禁止进入豁免。#ref(<eqt:eq-4-2>)、#ref(<fig-ch4-10>) 与 #ref(<alg-ch4-2>) 由此清晰区分了装置在位、实际施压生效与证据不足不可判。
 
 #capfig(
-  image("../figures/ch4_slot_polling.pdf", width: 96%),
+  image("../figures/ch4_slot_polling.pdf", width: 88%),
   caption: [轮询证据及作用期汇总示意图],
   label: <fig-ch4-10>,
+  placement: bottom,
 )
 
 待故障在撤除时刻 $t_"off"$ 到点解除后，系统汇总整段作用期的逐槽核验台账。明确分母定义：记有效返回槽总数 $N_"valid" = |upright(P)_"hit"| + |upright(P)_"ex"| + |upright(N)|$，有效施压槽总数 $N_"pos" = |upright(P)_"hit"| + |upright(P)_"ex"|$（$upright(N) "/" upright(U) "/" upright(E)$ 均不计入 $N_"pos"$），并以总槽数 $N_"slot"$ 为统一分母计算探针有效返回率 $c_v$ 与生效槽占比 $c_p$（单列 $|upright(P)_"hit"|$、$|upright(P)_"ex"|$ 及非空转纯度 $N_"pos" / N_"valid"$，全超时 $N_"valid" = 0$ 时纯度记 $"N/A"$），统计最长连续未确认生效槽数 $g$。因单轮分槽属数十量级小样本且正常比例贴近 100%#cite(<Brown2001Binomial>)，本文引入双侧 95% Wilson 置信区间下端 $L_W$（$z = 1.96$）用于离线标定 $N_"slot" = 26$（$25 "/" 26 => L_W approx 0.811 > 0.80$）并随归档参考，在线准入直接核验 $(c_v >= theta_v, c_p >= theta_p, g <= g_max)$：
@@ -234,11 +244,10 @@ $ <eq-4-3>
 
 在线准入要求有效返回率不低于 $theta_v$、生效占比不低于 $theta_p$ 且连续未确认槽数不超过 $g_max$，流程见 #ref(<alg-ch4-2>)。系统按每 7 s 一槽将 180 s 作用期划分为 26 个时间槽，每个常规槽依次包含前置等待 3 s、探针采样 2 s、结果回传 1 s 与调度余量 1 s；末槽将前置等待缩短为 1 s，确保撤除前收回回执。平台默认取 $theta_v = 0.90$、$theta_p = 0.80$ 与 $g_max = 1$，三项全部达标方通过过程准入。
 
-在结果解释上，须区分实际施压命中 $|upright(P)_"hit"|$ 与豁免有效槽 $|upright(P)_"ex"|$。若缓存命中零实盘的豁免槽占比较高，仅表明限速规则在位且无旁路逃逸；由于当前跨库测试记录未单列两类分项占比，判读时须结合工作集与缓冲池配比解释为内存命中规避实盘路径而非存储介质抗压。
-
 #zh-algorithm(
   title: [故障生效分段核验算法],
   label: <alg-ch4-2>,
+  placement: top,
   {
     AlgReq[目标标识、三步检查条件$(Phi_"pre", Phi_"act", Phi_"rel")$、时间槽序列及阈值$(theta_v, theta_p, g_max)$]
     AlgEns[核验结论、汇总指标$(c_v, c_p, L_W, g)$、逐槽记录与撤除恢复标记$Phi_"rel"$]
@@ -251,6 +260,8 @@ $ <eq-4-3>
   },
 )
 
+在结果解释上，须区分实际施压命中 $|upright(P)_"hit"|$ 与豁免有效槽 $|upright(P)_"ex"|$。若缓存命中零实盘的豁免槽占比较高，仅表明限速规则在位且无旁路逃逸；由于当前跨库测试记录未单列两类分项占比，判读时须结合工作集与缓冲池配比解释为内存命中规避实盘路径而非存储介质抗压。
+
 采用 26 个时间槽配合连续未确认上限取 1 的设计，兼顾了严防中途脱落与容忍偶发单次超时。一方面，偶发 1 个孤立超时槽时仍有 25 槽生效（占比约 0.962），代入 #ref(<eqt:eq-4-3>) 得 Wilson 下端约 0.811。需明确 $25 "/" 26$ 的 0.811 仅作槽数与门槛设计参考，而非所有准入轮次的硬下界保证：例如出现两次不相邻超时（$24 "/" 26$，占比 0.923）时虽 $L_W approx 0.759 < 0.80$，仍满足默认三项准入条件。
 
 另一方面，若要求全槽零超时，独立小概率下误拒率随槽数近似线性增长。允许单次孤立超时后，在各槽独立且概率为 $q$ 的理想参照下，相邻连续超时误拒估计为 $25 q^2$（槽间自相关下仅作近似参考而非无条件概率上界，默认 $theta_p = 0.80$ 亦为稳健工程取值而非唯一最优）。在 7 s 周期与 2 s 探针窗下，持续失联一旦触发相邻超时或拉低 $c_v$ 违反 #ref(<alg-ch4-2>) 准入条件，调度器即在收尾触发重置补跑。
@@ -260,9 +271,10 @@ $ <eq-4-3>
 故障到达撤除时刻后，未断开的持锁连接、未决两阶段提交事务或未卸载的限流规则仍可能残留在环境中污染后续轮次#cite(<Maricq2018Variability>)。为阻断跨轮残留传播，系统设计了 #ref(<fig-ch4-13>) 所示的受控执行状态机。该状态机通过本轮收尾回读核验与下轮开跑前初态复查双重防线确保测试环境洁净。
 
 #capfig(
-  image("../figures/fig_a_09.pdf", width: 96%),
+  image("../figures/fig_a_09.pdf", width: 88%),
   caption: [固定观察时长下的执行状态与收尾分支],
   label: <fig-ch4-13>,
+  placement: bottom,
 )
 
 受控状态机按四个阶段流转。第一阶段在注入前运行：若 S1 环境预检或 S2 跨轮初态检查未通过，立即转入准备失败分支 E1 还原快照重新预热。第二阶段为 S3 观察期，数据库因冲击超时或报错均属正常响应。仅当客户端崩溃或控制链路中断时，系统才转入分支 E2 提前收尾。
@@ -297,9 +309,10 @@ $ <eq-4-3>
 在生成秒级吞吐序列时，系统依托二值有效采样标记 $M_t$ 严格区分有效采样下无成功提交与监控采样缺失（#ref(<fig-ch4-12>)）。客户端与采集链路正常但当秒无成功提交时，有效标记取 1、吞吐记 0，服务损失按全额计；探针断档或日志缺失时标记取 0，交由 #chref(<chap:resilience-model>) 公式计算采样缺失时的损失上下界，不跨缺口插值。离线对账不进入在线发压路径，既有 20 轮稳态对照测得的平均吞吐开销约为 1.48%。
 
 #capfig(
-  image("../figures/ch4_fig12.pdf", width: 96%),
+  image("../figures/ch4_fig12.pdf", width: 88%),
   caption: [完成时刻分桶与零值、缺失语义区分示意图],
   label: <fig-ch4-12>,
+  placement: bottom,
 )
 
 === 两级有效性筛选与数据归档 <sec:4-4-3>
@@ -322,6 +335,7 @@ $ <eq-4-5>
 #captab(
   caption: [系统原型运行归档文件与下游模块使用关系],
   label: <tab-ch4-4>,
+  placement: bottom,
   continued-caption: false,
   columns: (22%, 27%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -400,19 +414,10 @@ $ <eq-4-13-ci>
 
 此外，#chref(<chap:resilience-model>) 剩余原因与只读影子核查按优先级联动 $T_"rec"$ 分母：仅“确无退化”计入 $n_i^((0))$（记 $"N/A"$）；凡“未定位待核”“起点待核”“起止均待核”一律归入缺测计数 $n_(d,m)^"miss"$（不增 $n_i^((0))$ 与 $n_(d,m)^"eff"$），由 #ref(<alg-ch4-lucb>) 优先补不足侧、池尽未决，杜绝连续 3 轮未定位误判占优（固定窗四维覆盖达标即入账）。
 
-单轮右删失取截止时长作下界、正无穷作上界，显式封死单侧三元组 $n_d = n_(d,m)^"eff" + n_(d,m)^"NA" + n_(d,m)^"miss"$ 的四条边界：（1）结构无退化：“全确无退化侧”严格要求 $n_(d,m)^"NA" = n_d >= n_min = 3$，即既无确认退化轮次也无未定位缺失轮次；两侧均满足条件时记为“结构免比”，单侧达标且对侧全部为确认退化且不少于 $n_min$ 轮时记为“结构占优”，对侧含缺测则记为“含缺测未决”，混含无退化与正退化则记为“混合未决”并冻结。
-
-当单侧同时出现确无退化与未定位缺测且无正退化轮次时，绝不视作全确无退化侧，严禁判占优或免比；系统按缺额优先补测该侧，若补测出现确认退化轮次则转为“混合未决”冻结，若样本池或轮次上限耗尽则归为唯一标签“含缺测混合未决”。（2）双侧均含右删失时置为“双侧右删失冻结”并移出活跃集 $cal(U)_"act"$。
-
-（3）任一侧有效进度不足 $n_min$ 时，禁止进入 #ref(<eqt:eq-4-13-ci>) 并按缺额优先补测；缺额并列时按 MySQL、PostgreSQL、OceanBase、openGauss 的固定顺序优先选择编号较小者。确定性边界用例验证了上述规则：当一侧仅有 1 轮无退化或连续 3 轮未定位而对侧为 3 轮确认退化时，比较止于观测不足；当一侧为 3 轮确无退化加 1 轮未定位待核时，系统仅补测该混合侧，样本池或轮次上限耗尽时归为“含缺测混合未决”，补测出现确认退化轮次则转为“混合未决”冻结。（4）仅当五维均完结且不存在冻结、混合或含缺测未决对时，方报告“全部比较完成”。
-
-=== 按区分难度的动态轮次分配 <sec:4-5-3>
-
-执行编排采用随机穿插 RMIT#cite(<Abedi2017RMIT>)抵消发热与背景漂移；轮次分配借鉴 LUCB#cite(<Kalyanakrishnan2012LUCB>)置信界聚焦思想构建五维算法 Interval-LUCB（#ref(<alg-ch4-lucb>)）。各维先过无退化结构、双侧右删失冻结与观测不足三门，再判工程近似持平：两库全点观测且 $|hat(Delta)_(a b)^((m))| <= Delta_("eq", m)$、半宽 $<= 1.10 Delta_("eq", m)$ 记近似持平（区间最远端可达 $2.10 Delta_("eq", m)$，不等同严格等效检验）；否则区间不含零记方向可区分，余入未决集 $cal(U)$。
-
 #zh-algorithm(
   title: [动态轮次分配算法],
   label: <alg-ch4-lucb>,
+  placement: top,
   size: zh(5.5),
   inset: 0.28em,
   {
@@ -435,6 +440,16 @@ $ <eq-4-13-ci>
   },
 )
 
+单轮右删失取截止时长作下界、正无穷作上界，显式封死单侧三元组 $n_d = n_(d,m)^"eff" + n_(d,m)^"NA" + n_(d,m)^"miss"$ 的四条边界：（1）结构无退化：“全确无退化侧”严格要求 $n_(d,m)^"NA" = n_d >= n_min = 3$，即既无确认退化轮次也无未定位缺失轮次；两侧均满足条件时记为“结构免比”，单侧达标且对侧全部为确认退化且不少于 $n_min$ 轮时记为“结构占优”，对侧含缺测则记为“含缺测未决”，混含无退化与正退化则记为“混合未决”并冻结。
+
+当单侧同时出现确无退化与未定位缺测且无正退化轮次时，绝不视作全确无退化侧，严禁判占优或免比；系统按缺额优先补测该侧，若补测出现确认退化轮次则转为“混合未决”冻结，若样本池或轮次上限耗尽则归为唯一标签“含缺测混合未决”。（2）双侧均含右删失时置为“双侧右删失冻结”并移出活跃集 $cal(U)_"act"$。
+
+（3）任一侧有效进度不足 $n_min$ 时，禁止进入 #ref(<eqt:eq-4-13-ci>) 并按缺额优先补测；缺额并列时按 MySQL、PostgreSQL、OceanBase、openGauss 的固定顺序优先选择编号较小者。确定性边界用例验证了上述规则：当一侧仅有 1 轮无退化或连续 3 轮未定位而对侧为 3 轮确认退化时，比较止于观测不足；当一侧为 3 轮确无退化加 1 轮未定位待核时，系统仅补测该混合侧，样本池或轮次上限耗尽时归为“含缺测混合未决”，补测出现确认退化轮次则转为“混合未决”冻结。（4）仅当五维均完结且不存在冻结、混合或含缺测未决对时，方报告“全部比较完成”。
+
+=== 按区分难度的动态轮次分配 <sec:4-5-3>
+
+执行编排采用随机穿插 RMIT#cite(<Abedi2017RMIT>)抵消发热与背景漂移；轮次分配借鉴 LUCB#cite(<Kalyanakrishnan2012LUCB>)置信界聚焦思想构建五维算法 Interval-LUCB（#ref(<alg-ch4-lucb>)）。各维先过无退化结构、双侧右删失冻结与观测不足三门，再判工程近似持平：两库全点观测且 $|hat(Delta)_(a b)^((m))| <= Delta_("eq", m)$、半宽 $<= 1.10 Delta_("eq", m)$ 记近似持平（区间最远端可达 $2.10 Delta_("eq", m)$，不等同严格等效检验）；否则区间不含零记方向可区分，余入未决集 $cal(U)$。
+
 须明确实验归属边界：后文第 #secref(<sec:4-6-3>)—4.6.4 节中 60 组五轮实测池上的 300 次同池重排结果（平均 42.35 轮、节省 29.4%、一致率 99.58%）对应早期原型调度规则；本文 #ref(<alg-ch4-lucb>) 新增的双侧右删失冻结、确无退化起步门槛、缺测混合隔离与确定性平局规则，由第 #secref(<sec:4-6-4>) 的确定性边界用例与 12 轮上限参数化仿真独立评估。
 
 上述分层选样（优先补缺额侧，次选最大相对半宽 $tilde(w)_(a b)^((m)) = (U_(a b)^((m)) - L_(a b)^((m))) / (2 Delta_("eq", m))$ 对并补边际方差降幅最大侧）保证新增预算至多为 $D (n_max - n_min)$ 次合格轮（重跑另计）。每轮补测后同步重算合并方差与区间，前置校验与冻结门确保算法在稀疏、短池或双侧右删失下确定收敛并留存逐轮状态轨迹供复核。
@@ -450,11 +465,12 @@ $ <eq-4-13-ci>
 #captab(
   caption: [自动化评测的统一环境与运行设置],
   label: <tab-ch4-5>,
+  placement: bottom,
   continued-caption: false,
   columns: (21%, 1fr),
   align: (left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 3.5pt, y: 4pt),
+  inset: (x: 3.5pt, y: 3.0pt),
 )[
   | *配置项目* | *统一设置* |
   | --- | --- |
@@ -477,13 +493,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [无控制连续运行基线与多阶段过程控制的稳定性、异常拦截及客户端干扰对比],
   label: <tab-ch4-ablation-var>,
-  columns: (22.6%, 7.8%, 7.8%, 5.8%, 12.0%, 9.0%, 8.8%, 9.2%, 7.2%, 1fr),
+  placement: bottom,
+  columns: (23.4%, 7.5%, 7.5%, 5.6%, 11.8%, 9.6%, 8.6%, 8.6%, 7.2%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon, right + horizon, right + horizon,
   ),
-  size: 8.6pt,
-  inset: (x: 1.4pt, y: 3.5pt),
+  size: zh(5.5),
+  inset: (x: 1.2pt, y: 2.8pt),
   note: [注：CV与ICC为三场景均值；翻转率为服务保持率相对同批完整控制均值选出的13对超阈组合的样本内参考排序翻转率（$13 times 25 = 325$ 交叉配对共享每库5轮运行，非独立试验）；拦截分项依次对应初态、掉线与隔离拦截，异常混入依次对应初态与作用不足混入；GC为客户端P95；容量偏差为 #ref(<eqt:eq-4-4>) 在$[180, 360) "s"$（$11520.0 " 终端" dot "s"$）内最大偏差（$"终端" dot "s"$）。],
 )[
   | *过程控制阶段* | *$R_"srv"$CV* | *$T_"rec"$CV* | *ICC* | *翻转率(对)* | *合格/总轮* | *拦截分项* | *异常混入* | *GC/ms* | *容量偏差* |
@@ -495,9 +512,10 @@ $ <eq-4-13-ci>
 ]
 
 #capfig(
-  image("../figures/ch4_stability_lucb.pdf", width: 92%),
+  image("../figures/ch4_stability_lucb.pdf", width: 88%),
   caption: [过程控制多阶段对比与早期原型动态重排（图 (a) CV 为 12 组 60 轮均值，翻转率为 13 对 325 次同批交叉配对；图 (b) 为早期原型同池重排结果）],
   label: <fig-ch4-stab-lucb>,
+  placement: bottom,
 )
 
 为剥离跨批次差异，存储 I/O 受限下按指定叠加顺序做同条件逐级开关消融（每配置四库各 $5$ 轮），#ref(<eqt:eq-4-10-icc>) 方差分解见 #ref(<tab-ch4-io-switch-anova>)。随三项控制依次开启，组内均方 $op("MS")_W$ 由 $3.897 times 10^(-3)$ 降至 $0.251 times 10^(-3)$（降幅 $93.5\%$），跨库有效方差回升至 $1.286 times 10^(-3)$；保持率均值由虚高 $0.733$ 回落至 $0.690$（印证 #ref(<eqt:eq-4-2-bias>)），$op("ICC")$ 升至 $0.836$、翻转率降至 $3.20\%$，与主矩阵基准吻合（单模块正交关闭实测留待后续补充）。
@@ -505,13 +523,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [存储I/O受限场景（读、写各20 MiB/s）下过程控制逐级开关的稳定性与方差分解对比],
   label: <tab-ch4-io-switch-anova>,
-  columns: (24.5%, 8.5%, 8.5%, 7.5%, 13%, 9.5%, 9%, 9%, 1fr),
+  placement: bottom,
+  columns: (25.0%, 8.2%, 8.2%, 7.2%, 12.8%, 9.6%, 9.0%, 9.0%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon, right + horizon,
   ),
-  size: 8.8pt,
-  inset: (x: 1.8pt, y: 3.5pt),
+  size: zh(5.5),
+  inset: (x: 1.5pt, y: 2.8pt),
   note: [注：各配置四库各5轮（单列不并入60组主矩阵）；翻转率括号内为125配对翻转对数；末三列为 #ref(<eqt:eq-4-10-icc>) 保持率方差分解（$times 10^(-3)$，降幅93.5%与ICC 0.836按未舍入原值算得）。],
 )[
   | *过程控制开关配置* | *$R_"srv"$CV* | *$T_"rec"$CV* | *ICC* | *翻转率(对)* | *$R_"srv"$均值* | *$op("MS")_W$* | *$op("MS")_B$* | *$hat(sigma)_"between"^2$* |
@@ -528,11 +547,12 @@ $ <eq-4-13-ci>
 #captab(
   caption: [不同过程检查方式与单模块消融对无效测试记录的拦截结果],
   label: <tab-ch4-6>,
+  placement: bottom,
   continued-caption: false,
   columns: (32%, 13.5%, 13.5%, 13.5%, 14%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.6pt),
+  inset: (x: 2.5pt, y: 2.8pt),
 )[
   | *检查方式与消融配置* | *目标错位/4* | *关键缺失/4* | *清理残留/4* | *误纳合计/12* | *正常通过/4* |
   | --- | --- | --- | --- | --- | --- |
@@ -549,11 +569,12 @@ $ <eq-4-13-ci>
 #captab(
   caption: [26槽生效核验参数$(g_max, theta_p)$对60组测试通过率与重跑次数的影响],
   label: <tab-ch4-8>,
+  placement: bottom,
   continued-caption: false,
   columns: (40%, 14.5%, 11.5%, 11.5%, 11.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.6pt),
+  inset: (x: 2.5pt, y: 2.8pt),
 )[
   | *时间槽核验参数配置* | *首次合格* | *自动重跑* | *总尝试数* | *单槽误拒* | *掉线漏放* |
   | --- | --- | --- | --- | --- | --- |
@@ -571,10 +592,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [四类数据库三类受限场景下五维韧性指标的多轮结果稳定性评估汇总],
   label: <tab-ch4-3d-stab>,
+  placement: bottom,
   columns: (11%, 20%, 27%, 13%, 15.5%, 1fr),
   align: (left + horizon, left + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.3pt),
+  inset: (x: 2.5pt, y: 2.7pt),
   hlines: (
     (row: 6, stroke: 0.5pt),
     (row: 11, stroke: 0.5pt),
@@ -609,10 +631,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [早期原型动态调度规则与固定轮次及早停策略的五轮同池重排对比],
   label: <tab-ch4-policy-cmp>,
+  placement: bottom,
   columns: (24%, 12%, 11%, 19%, 17%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.5pt),
+  inset: (x: 2.5pt, y: 2.8pt),
   note: [注：本表对应早期原型调度规则在 60 组五轮测试池上的 300 次同池重排结果，以满 5 轮为参照；方向误判指子集排零反号，其余为同向邻界切换（34 次，0.13%；$26887 + 34 + 0 + 79 = 27000$）；本文 #ref(<alg-ch4-lucb>) 由本节第（3）项独立评估。],
 )[
   | *轮次分配策略* | *平均总轮次* | *节省比例* | *满轮一致率* | *方向误判率* | *未决比例* |
@@ -630,10 +653,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [早期原型动态调度规则核心组件消融的五轮同池重排对比],
   label: <tab-ch4-lucb-ablation>,
+  placement: bottom,
   columns: (27%, 12%, 11%, 19%, 15.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.5pt),
+  inset: (x: 2.5pt, y: 2.8pt),
   note: [注：同 #ref(<tab-ch4-policy-cmp>)，对应早期原型调度规则在 60 组五轮测试池上的 300 次同池重排结果；本文 #ref(<alg-ch4-lucb>) 由本节第（3）项独立评估。],
 )[
   | *算法消融配置* | *平均总轮次* | *节省比例* | *满轮一致率* | *方向误判率* | *未决比例* |
@@ -645,9 +669,10 @@ $ <eq-4-13-ci>
 ]
 
 #capfig(
-  image("../figures/ch4_lucb_sensitivity.pdf", width: 96%),
+  image("../figures/ch4_lucb_sensitivity.pdf", width: 88%),
   caption: [早期原型五轮同池重排下的调度参数$(lambda_s, alpha_"seq")$敏感性分析],
   label: <fig-ch4-lucb-sens>,
+  placement: bottom,
 )
 
 （3）本文 #ref(<alg-ch4-lucb>) 的参数化仿真与确定性边界用例验证。*仿真数据生成流程*（$n_min = 3, n_max = 12$，满预算 144 轮，每工况 1000 次完整 $3 times binom(4, 2) times 5 = 90$ 对试验共 90000 对）：第一步依基表均值与标准差（见表注）生成潜变量——基准正态（S0）；重尾偏态（S1）对 $R_"srv", R_"floor"$ 采用标准化 $T_3 / sqrt(3)$，对 $D_"lat", T_"rec", V_"sta"$ 采用零均值单位方差对数正态 $(exp(sigma_ln Z) - e^(sigma_ln^2 / 2)) / sqrt((e^(sigma_ln^2) - 1) e^(sigma_ln^2))$（$sigma_ln = 0.70, Z tilde.op cal(N)(0, 1)$）。
@@ -665,10 +690,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [本文 Interval-LUCB 算法参数化压力仿真结果（$n_min = 3, n_max = 12$，每行 1000 次完整 90 对试验共 90000 对）],
   label: <tab-ch4-mc-stress>,
-  columns: (33.5%, 7.2%, 7.2%, 14.2%, 12%, 13.5%, 1fr),
+  placement: bottom,
+  columns: (35.4%, 6.5%, 6.5%, 13.7%, 12.6%, 12.8%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
-  size: 8.5pt,
-  inset: (x: 1.6pt, y: 3.3pt),
+  size: zh(5.5),
+  inset: (x: 1.2pt, y: 2.7pt),
   note: [注：a) 四列互斥加总 90000（参照裁剪前潜变量均值）；裁剪后跨阈切换 $0 "/" 90$，仅零差平局对微调反号（S0 $78 -> 90$、S2 $117 -> 123$、S3 默认 $112 -> 138$、自适应 $73 -> 92$）；S0—S2 默认较 Fixed-5 一致率增 $+3.17[-4.44, 11.11] tilde.op +3.71[-2.22, 10.00]$ 百分点、较 Simple-CI-Stop 省 $14.61[5, 28] tilde.op 16.31[3, 36]$ 轮，S3 自适应较默认省 $9.49[-12, 30]$ 轮。b) 均值取 4.6.5 节汇总加 7 项压力覆盖（CPU OB $D_"lat" = 1.69, T_"rec" = 265.8 "s"$，OG $D_"lat" = 1.32$；IO OB $T_"rec" = 395.0 "s"$，OG $R_"srv" = 0.688$；NET OB $R_"srv" = 0.753, D_"lat" = 1.62$）。c) 基准标准差按固定库序（MySQL, PG, OB, OG）及五维（$R_"srv", D_"lat", R_"floor", T_"rec", V_"sta"$）分列：CPU——$R_"srv"$: 0.020, 0.022, 0.019, 0.021；$D_"lat"$: 0.072, 0.070, 0.084, 0.068；$R_"floor"$: 0.042, 0.044, 0.035, 0.043；$T_"rec"$: 9.5, 9.0, 11.2, 8.2 s；$V_"sta"$: 0.0065, 0.0058, 0.0072, 0.0062。IO——$R_"srv"$: 0.022, 0.024, 0.020, 0.026；$D_"lat"$: 0.220, 0.165, 0.095, 0.240；$R_"floor"$: 0.048, 0.038, 0.042, 0.045；$T_"rec"$: 18.5, 17.0, 36.0, 18.0 s；$V_"sta"$: 0.0045, 0.0048, 0.0042, 0.0055。NET——$R_"srv"$: 0.017, 0.018, 0.017, 0.014；$D_"lat"$: 0.145, 0.135, 0.115, 0.105；$R_"floor"$: 0.036, 0.040, 0.044, 0.028；$T_"rec"$: 3.2, 3.0, 2.9, 3.1 s；$V_"sta"$: 0.0024, 0.0020, 0.0020, 0.0022。d) $alpha = 0.05$ 余工况完整四列（加总 90000）：S1 均 75.93 轮（省 47.3%）、一致 81862（90.96%）、切换 7343（8.16%）、反号 13(0)、未决/冻结 782（0.87%）；S3 均 138.70 轮（省 3.7%）、一致 72733（80.81%）、切换 4548（5.05%）、反号 46(9)、未决/冻结 12673（14.08%）。],
 )[
   | *压力工况与策略* | *均轮次* | *节省率* | *潜变量一致率* | *边界切换* | *反号(真分离)* | *未决/冻结* |
@@ -690,11 +716,12 @@ $ <eq-4-13-ci>
 #captab(
   caption: [不同观测模式运行档案的业务性能与代理资源记录（MySQL稳态，$n = 5$）],
   label: <tab-ch4-9>,
+  placement: bottom,
   continued-caption: false,
   columns: (17%, 11%, 10%, 11%, 11%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.6pt),
+  inset: (x: 2.5pt, y: 2.5pt),
 )[
   | *观测模式* | *成功TPS* | *P95/ms* | *吞吐开销* | *延迟开销* | *代理资源与归档体积* |
   | --- | --- | --- | --- | --- | --- |
@@ -704,9 +731,10 @@ $ <eq-4-13-ci>
 ]
 
 #capfig(
-  image("../figures/ch4_12_monitor_overhead.pdf", width: 82%),
+  image("../figures/ch4_12_monitor_overhead.pdf", width: 85%),
   caption: [监控开销（MySQL稳态）与四库归档重算一致性检查],
   label: <fig-ch4-16>,
+  placement: bottom,
 )
 
 协议层故障因不具备跨库等量资源配额而未纳入主对比矩阵，实验沿用同一核验流程采集 $80$ 组 MySQL 协议层样本供 #chref(<chap:resilience-diagnosis>) 诊断，并单列四类数据库各 $2$ 轮持锁与慢查询结果（$16$ 份，生效 $25 "/" 26 tilde.op 26 "/" 26$ 槽）。按 MySQL、openGauss、PG 与 OceanBase 顺序，持锁保持率依次为 $0.637, 0.658, 0.681, 0.724$、尾延 $3.82, 3.47, 3.16, 2.68$、恢复 $231.0 tilde.op 247.5 "s"$；慢查询保持率依次为 $0.699, 0.718, 0.743, 0.767$、尾延 $2.23, 2.06, 1.87, 1.69$、恢复 $218.5 tilde.op 233.5 "s"$。$15$ 轮健康均值依次为 $6469, 6084, 5846, 4694 "TPS"$；#ref(<tab-ch4-ob-mem>) 列出 OceanBase 三档配额，$6 "/" 5 "GiB"$ 有效数据内存缩至 $3.92 "/" 3.08 "GiB"$ 以对齐页式 $4.00 "GiB"$ 缓冲池。
@@ -714,13 +742,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [OceanBase业务租户不同内存配额下的内存构成（单位：GiB）],
   label: <tab-ch4-ob-mem>,
-  columns: (13.5%, 14.8%, 14.8%, 9.5%, 9.8%, 13%, 12.8%, 1fr),
+  placement: bottom,
+  columns: (13.6%, 14.6%, 14.6%, 9.6%, 10.0%, 13.2%, 13.0%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon,
   ),
-  size: 8.6pt,
-  inset: (x: 1.6pt, y: 3.5pt),
+  size: zh(5.5),
+  inset: (x: 1.4pt, y: 2.5pt),
   note: [注：MemStore 保留按`GV$OB_MEMORY`视图稳态`hold`统计，有效数据内存为 MemStore 保留与 KV Cache 之和。],
 )[
   | *业务租户配额* | *MemStore保留* | *MemStore上限* | *占上限比* | *KV Cache* | *工作区/元数据* | *有效数据内存* | *未分配余量* |
@@ -737,13 +766,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [存储I/O受限（读、写各20 MiB/s）及三档租户内存配额下的跨数据库五维评价结果],
   label: <tab-ch4-10>,
-  columns: (13%, 10%, 9.5%, 8%, 7%, 7.5%, 9%, 7%, 8.5%, 8.5%, 1fr),
+  placement: top,
+  columns: (12.2%, 10.2%, 9.6%, 8.2%, 6.8%, 7.4%, 9.2%, 6.8%, 8.8%, 8.8%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
   ),
-  size: 8.6pt,
-  inset: (x: 1.5pt, y: 3.4pt),
+  size: zh(5.5),
+  inset: (x: 1.2pt, y: 2.5pt),
   hlines: (
     (row: 4, stroke: 0.5pt),
   ),
@@ -764,10 +794,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [计算受限与网络双向延迟场景下的跨数据库五维评价汇总（各组$n = 5$，超时率均为$0.00\%$）],
   label: <tab-ch4-cpu-net>,
+  placement: top,
   columns: (25%, 12%, 11%, 12%, 12%, 16%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3.4pt),
+  inset: (x: 2.5pt, y: 2.5pt),
   hlines: (
     (row: 5, stroke: 0.5pt),
   ),
@@ -789,6 +820,9 @@ $ <eq-4-13-ci>
   image("../figures/ch4_13_cross_db_retention.pdf", width: 69%),
   caption: [三类主矩阵约束下四类数据库的服务保持率比较（均值$plus.minus$标准差，$n = 5$；OceanBase 为 8 GiB 基准，配额与健康 TPS 见 #ref(<tab-ch4-10>)、#ref(<tab-ch4-cpu-net>)）],
   label: <fig-ch4-17>,
+  placement: none,
+  figure-above: 0pt,
+  figure-below: 0pt,
 )
 
 == 本章小结 <sec:4-7>
