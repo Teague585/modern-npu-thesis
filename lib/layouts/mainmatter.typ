@@ -30,6 +30,12 @@
 
   // 文本和段落样式
   set align(left)
+  show: body => if graduate or openany {
+    set text(costs: (widow: 0%, orphan: 0%))
+    body
+  } else {
+    body
+  }
   set par(
     leading: leading,
     justify: true,
@@ -66,9 +72,9 @@
       align(center, block(below: leading + below-extra, it))
     } else if it.level >= 4 {
       // 四级及以后：首行缩进 2em，无额外间距
-      block(above: leading, below: leading, pad(left: 2em, it))
+      block(above: leading, below: leading, sticky: true, pad(left: 2em, it))
     } else {
-      block(above: leading + above-extra, below: leading + below-extra, it)
+      block(above: leading + above-extra, below: leading + below-extra, sticky: true, it)
     }
   }
 

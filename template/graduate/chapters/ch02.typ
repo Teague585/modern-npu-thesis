@@ -160,7 +160,7 @@ $ X = N / (R + Z) . $ <eq-2-2>
   image("../figures/ch2_foundation_06.pdf", width: 96%),
   caption: [不利因素构造、实际作用与业务观测的关系],
   label: <fig-ch2-6>,
-  placement: top,
+  placement: bottom,
 )
 
 === 跨层运行指标采集机制 <sec:2-3-4>

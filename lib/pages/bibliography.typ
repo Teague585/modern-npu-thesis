@@ -204,6 +204,7 @@
 // 逐类型 + par-indent 三分支渲染器（供主参考文献表与 bib-list 共用，单一来源）。
 // par-indent: "first-line" | "none" | 其它(悬挂/box)。
 #let gb7714-entries-renderer(graduate: false, par-indent: "none") = (entries) => {
+  set text(costs: (widow: 0%, orphan: 0%))
   let render-one = (entry, punct) => {
     if entry.entry-type == "patent" {
       render-custom-patent(entry, punct)

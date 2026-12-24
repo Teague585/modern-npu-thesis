@@ -419,7 +419,7 @@ $ <eq-4-13-ci>
   label: <alg-ch4-lucb>,
   placement: top,
   size: zh(5.5),
-  inset: 0.28em,
+  inset: 0.50em,
   {
     AlgReq[待测数据库${1, dots, D}$（$D >= 2$）、初测与轮次上限$(n_min = 3, n_max)$（总预算$B_max = D n_max$）、序贯参数$alpha_"seq"$、近似持平容差${Delta_("eq", m)}$、收缩模式（固定$lambda_s$或 #ref(<eqt:eq-4-12-adapt>) 自适应$lambda_"shr"$）]
     AlgEns[合格轮次${n_d}$、终止状态标签（“全部比较完成”“池耗尽未决”或“达上限/含冻结及混合未决”）及各对唯一结论]
@@ -766,7 +766,7 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [存储I/O受限（读、写各20 MiB/s）及三档租户内存配额下的跨数据库五维评价结果],
   label: <tab-ch4-10>,
-  placement: top,
+  placement: bottom,
   columns: (12.2%, 10.2%, 9.6%, 8.2%, 6.8%, 7.4%, 9.2%, 6.8%, 8.8%, 8.8%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
@@ -817,7 +817,7 @@ $ <eq-4-13-ci>
 ]
 
 #capfig(
-  image("../figures/ch4_13_cross_db_retention.pdf", width: 69%),
+  image("../figures/ch4_13_cross_db_retention.pdf", width: 75%),
   caption: [三类主矩阵约束下四类数据库的服务保持率比较（均值$plus.minus$标准差，$n = 5$；OceanBase 为 8 GiB 基准，配额与健康 TPS 见 #ref(<tab-ch4-10>)、#ref(<tab-ch4-cpu-net>)）],
   label: <fig-ch4-17>,
   placement: none,

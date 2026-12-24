@@ -312,6 +312,7 @@ $ P_0 = limits(op("median"))_(t in B) P(t), quad sigma_B = 1.4826 limits(op("med
 #captab(
   caption: [变点检测方法及其作用],
   label: <tab-ch3-6>,
+  placement: top,
   continued-caption: false,
   columns: (14%, 15%, 36%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
@@ -593,7 +594,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
   columns: (23.5%, 14.5%, 14.5%, 8%, 8%, 14.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 4.5pt),
+  inset: (x: 2.5pt, y: 5.8pt),
   note: [注：a) MAE列单位为秒，括号内为有效样本数$n$（PELT确认分母仅188条，与本文238条不同，须结合漏检同读）；b) 单核耗时列报告预热后的均值与括号内中位数，其中 Dynp 重复计时 3 次、其余方法重复 5 次，仅作计算量级参考；c) “健康/部分误报”斜杠前后分别对应 60 条健康样本与 60 条部分恢复样本的误报次数，“假恢复”按$t_r < t_r^* - 32 "s"$且$[t_r, t_r^*)$至少3点低于母曲线真值阈值$0.90 B_"true" = 900$计（改用逐轨估计阈值$0.90 hat(P)_0$复核本批11行总数不变），并与 3.6.4 节$>= 20 "s"$对抗口径区分。],
 )[
   | *方法与消融配置* | *起点MAE/s(n)* | *确认MAE/s(n)* | *假恢复* | *未定位* | *健康/部分误报* | *单核耗时/ms* |
@@ -674,7 +675,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab(
   caption: [零值、缺失与未恢复的边界验证],
   label: <tab-ch3-14>,
-  placement: bottom,
+  placement: top,
   continued-caption: false,
   columns: (16%, 38%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -718,6 +719,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab-noted(
   caption: [候选变点融合参数$(v, epsilon)$对阶段定位误差（秒）与健康误报的影响],
   label: <tab-ch3-16>,
+  placement: top,
   columns: (30%, 15.5%, 16%, 15.5%, 11%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
@@ -760,6 +762,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
 #captab-noted(
   caption: [四类数据库实测受扰曲线下的阶段协议参考偏差与终态一致性],
   label: <tab-ch3-real-loc>,
+  placement: top,
   columns: (24%, 15.5%, 15.5%, 14.5%, 14%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
