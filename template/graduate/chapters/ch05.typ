@@ -32,6 +32,7 @@
 #captab(
   caption: [三级递进诊断框架对第4章11类不利场景的覆盖分工],
   label: <tab-ch5-1>,
+  placement: bottom,
   continued-caption: false,
   columns: (22.5%, 24.5%, 28%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
@@ -58,6 +59,7 @@ $ cal(I) = (X, cal(T), Z, cal(M)_"cal", cal(M)_"share"^"opt") . $ <eq-5-1>
 #captab(
   caption: [分阶段诊断结果的四层结构化输出规范],
   label: <tab-ch5-2>,
+  placement: bottom,
   continued-caption: false,
   columns: (23.5%, 35.5%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -77,9 +79,10 @@ $ cal(I) = (X, cal(T), Z, cal(M)_"cal", cal(M)_"share"^"opt") . $ <eq-5-1>
 #ref(<fig-ch5-1>) 给出了总体诊断架构，顶部为阶段切分与基准准备，中部为三级引擎，底部为报告输出与干预验证。无故障基准准备仅需对每款数据库离线执行一次，将无故障档案按整轮划分为训练集 $cal(D)_"tr"$ 与校准集 $cal(D)_"cal"$。系统先在无故障训练集拟合正常负载起伏下跨层指标的条件预期回归方程，剥离流量涨落带来的伴随联动。随后在独立无故障校准集提取正常时间块的峰值残差分位分布，建立非参数经验标尺。系统将回归系数与分位标尺一并冻结为只读基准包 $cal(M)_"cal"$，供大批量受扰归档快速调用。
 
 #capfig(
-  image("../figures/ch5_review_framework.pdf", width: 99%),
+  image("../figures/ch5_review_framework.pdf", width: 92%),
   caption: [数据库韧性退化三级根因诊断整体架构],
   label: <fig-ch5-1>,
+  placement: bottom,
 )
 
 诊断单份受扰归档时，系统按四步切分阶段与子块：（1）*物理边界区间求交*：已知撤除时刻 $t_"off"$ 时，对各已确认段 $I_k = [hat(t)_(0, k), tilde(t)_(r, k))$（未恢复取 $t_b$）分别与 $[t_a, t_"off")$ 及 $[t_"off", t_b)$ 求正长度交集 $W_("pri", k)$ 与 $W_("lag", k)$，严禁跨 $t_"off"$ 合并（未知撤除时刻仅在谷底 $t_d$ 两侧且下降段不足 5 s 时合并）。空交集直接跳过；两波及以上退化情形逐波输出非空阶段报告，避免混入波间健康期或重复计损。
@@ -122,6 +125,7 @@ $ <eq-5-2>
 #captab-noted(
   caption: [六类跨层连续瓶颈的标准化监控映射与子块物理触发条件],
   label: <tab-ch5-3>,
+  placement: bottom,
   columns: (17%, 30%, 33.5%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
@@ -151,9 +155,10 @@ $ <eq-5-2>
 在复杂级联场景中，下游状态也可能反向诱发上游或他层资源紧张，这与单时间步无环骨架并不矛盾。从时间展开视角看，这类级联演化属于跨块、跨阶段的滞后状态累积：显式长事务持锁会在作用期堆积脏页与回滚日志，撤除后于恢复段引发刷脏 I/O 突增；网络丢包触发客户端重试，在后续块内占满服务端连接槽。二者均发生于跨块演化而非同一秒内双向回路，故单步无环先验与跨阶段追踪保持一致。
 
 #capfig-noted(
-  image("../figures/ch5_review_graphs.pdf", width: 83%),
+  image("../figures/ch5_review_graphs.pdf", width: 85%),
   caption: [内置两层跨层因果图、闭环延迟负反馈与11类不利场景归属关系示意图],
   label: <fig-ch5-2>,
+  placement: bottom,
   note: [注：上部灰虚线表示有效上下文与协变量 $bold(c)_"eff"$（同步输入第一、二层各回归节点），右侧灰虚线示意受 #chref(<chap:foundations>) #ref(<eqt:eq-2-2>) 支配的闭环延迟负反馈；深蓝实线为 #ref(<eqt:eq-5-3>) 标量回归父边（满列上限 $p_j <= 6$，每秒文件等待单位 $"ms/s"$）；青色点线为物理传导示意边（不作回归自变量）；红实线为业务受损表现；满盘与进程/权限硬故障由第一级前置短路。],
 )
 
@@ -178,9 +183,10 @@ $ d_j (bold(v)_j (t)) = min_(bold(v)' in cal(D)_("tr", j)) norm(bold(v)_j (t) - 
 域外线性外推可能高估正常负载随动并掩盖异常偏离，最近邻距离判域与健康基线回退旨在限制无界外推偏差，但不保证所有次生异常信号必然完整保全。经域内条件残差或域外健康标尺产出的秒级偏离序列均以同一冻结函数送入下一节分块校准：第二级仅依 $cal(M)_"cal"$ 冻结五态判定与主次排序，第三级完成细分子类与责任对象定位，可选模型份额仅在主诊断冻结后作附加参考。
 
 #capfig(
-  image("../figures/ch5_ood_fallback.pdf", width: 99%),
+  image("../figures/ch5_ood_fallback.pdf", width: 92%),
   caption: [正常负载联动、正常范围内残差提取与超出训练范围回退示意图],
   label: <fig-ch5-3>,
+  placement: bottom,
 )
 
 == 分阶段瓶颈判定与多源损失归因 <sec:5-3>
@@ -245,9 +251,10 @@ $ underline(eta)_c (W) = sum_(b in cal(B)_c^+ (W)) tilde(w)_b, quad u_c (W) = su
 #ref(<eqt:eq-5-9>) 仅当总覆盖上界为零（$overline(eta)_c (W) = 0$）时将证据上下界固定置为 $(1, 1)$；当总覆盖上界为正但不足 $0.15$ 时，仍先按有效补全输出证据上下界，再由 #ref(<eqt:eq-5-10>) 覆盖门槛判为排除。在仅含未知块（$underline(eta)_c (W) = 0 < overline(eta)_c (W)$）时将上界置 $1$ 以包络全未触发补全；给定覆盖率达 80% 子块统计量、且未知块最乐观补全取单块极值下界 $1 "/" (K_j + 1)$（60 s 半步滑窗沿用保守下限 $1 "/" 29$）时，闭合区间对全部 $2^(|cal(B)_c^"unk"|)$ 种缺测补全严格成立。
 
 #capfig(
-  image("../figures/ch5_stage_blocks.pdf", width: 97%),
+  image("../figures/ch5_stage_blocks.pdf", width: 94%),
   caption: [响应阶段切分、分析子块对齐与撤除后恢复阶段视图],
   label: <fig-ch5-4>,
+  placement: bottom,
 )
 
 第四步，同时核验阶段损失覆盖占比门槛 0.15 与校准判别门槛 $alpha = 0.05$（因确认门槛要求 $underline(eta)_c (W) >= 0.15 > 0$，且对 $alpha = 0.05$ 上界取 $0.5$ 或 $1$ 均满足 $> 0.05$，上述包络修补不改变既定阈值下的五态边界）。系统据此分别提取最坏缺测边界下依然成立的已确认瓶颈集 $underline(cal(C))_alpha$，以及最优缺测假设下潜在达标的上限候选集 $overline(cal(C))_alpha$：
@@ -262,6 +269,7 @@ $ <eq-5-10>
 #captab-noted(
   caption: [第二级阶段判定的有序互斥五态规则（默认 $alpha = 0.05, eta_min = 0.15$）],
   label: <tab-ch5-boundary>,
+  placement: bottom,
   columns: (8.5%, 24.5%, 22.5%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
@@ -312,9 +320,10 @@ $ <eq-5-11>
 沿等待有向边正向追踪至出度为零的根持锁源头，引擎即可穿透表层大量排队受阻的受害工作线程，直达阻塞树最末端的源头持锁会话。如 #ref(<fig-ch5-6>) 所示，第三级模块严格按照以下三条有序互斥规则完成库内锁竞争异常子类细分与具体物理责任对象绑定：
 
 #capfig(
-  image("../figures/fig_a_13.pdf", width: 99%),
+  image("../figures/fig_a_13.pdf", width: 92%),
   caption: [单快照有向等待图遍历、死锁环保留与根阻塞对象追溯示意图],
   label: <fig-ch5-6>,
+  placement: bottom,
 )
 
 + 未决预备事务占锁排查：在等待图 $G_t$ 执行深度优先搜索 DFS。算法提取出度为零的根阻塞集 $R_0$ 并关联预备事务视图。分支事务执行 XA PREPARE 后即与原连接解绑。例如 MySQL 视图 INNODB\_TRX 不再显示线程，仅在锁表中持锁。探针在 MySQL 执行 XA RECOVER，在其余两库查询 pg\_prepared\_xacts 并交叉匹配。唯一映射时直接输出全局标识 XID，多笔并存无法唯一拆解时列出候选 XID 清单。
@@ -354,6 +363,7 @@ $ <eq-5-11>
 #zh-algorithm(
   title: [阶段感知的三级根因诊断算法],
   label: <alg-ch5-1>,
+  placement: bottom,
   size: 9.2pt,
   inset: 0.25em,
   skip-lines: (5, 8, 15),
@@ -399,17 +409,19 @@ $ <eq-5-11>
 在上述三级被动观测诊断流程（完整流转见 #ref(<fig-ch5-5>)）中，前两级条件残差与第三级内核等待视图分别提供被动观测统计证据与直接阻塞机制证据。这两层证据尚不足以单独定量证明修复目标对象后的实际恢复增益。要补齐干预层面的因果证据链条，还需从正向治理维度主动检验定点修复的减损实效。
 
 #capfig(
-  image("../figures/ch5_review_flow.pdf", width: 96%),
+  image("../figures/ch5_review_flow.pdf", width: 92%),
   caption: [三级分层因果根因诊断与五类互斥状态判定流程图],
   label: <fig-ch5-5>,
+  placement: bottom,
 )
 
 核心验证思路是保持并发负载与外部冲击条件不变，仅对第三级指认或预先锁定的已知靶点单一责任对象实施定点治理。系统据此考察定点治理能否压低业务吞吐损失并缩短对应微观受阻等待耗时。本文借鉴 PerfCE 主动干预思想#cite(<PerfCE2023>)设计受控随机配对干预协议，流程见 #ref(<fig-ch5-8>)。
 
 #capfig(
-  image("../figures/ch5_review_intervention.pdf", width: 99%),
+  image("../figures/ch5_review_intervention.pdf", width: 94%),
   caption: [受控配对干预验证流程],
   label: <fig-ch5-8>,
+  placement: bottom,
 )
 
 系统对每类子根因独立执行 $n_p$ 对随机区组实验，每对对照组与干预组从同一快照还原并抽签决定次序。两轮经 50 s 预热并核验基线差不超过 2%，随后在 180 s 至 360 s 施加同强度冲击。对照组维持原配置，干预组仅对锁定对象定点治理。热点死锁组规范升序加锁，同盘争抢组限制竞争容器带宽，慢查询组更新统计并补建索引。
@@ -438,10 +450,11 @@ $ <eq-5-11>
 #captab-noted(
   caption: [实验数据集构成与样本划分],
   label: <tab-ch5-4>,
-  columns: (18.5%, 5.8%, 5.8%, 5.8%, 35.5%, 1fr),
+  placement: bottom,
+  columns: (18.5%, 5.8%, 5.8%, 5.8%, 34.3%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 2pt, y: 3.4pt),
+  inset: (x: 2pt, y: 3.0pt),
   hlines: (
     (row: 8, stroke: 0.5pt),
   ),
@@ -474,11 +487,12 @@ $ <eq-5-11>
 #captab(
   caption: [第4章11类原始不利场景向8个共享粗粒度比较大类的统一映射关系],
   label: <tab-ch5-coarse-map>,
+  placement: bottom,
   continued-caption: false,
   columns: (19%, 34%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 3pt, y: 3.6pt),
+  inset: (x: 3pt, y: 3.0pt),
 )[
   | *共享比较大类* | *覆盖的第4章原始场景* | *统一归并的跨层观测指标口径* |
   | --- | --- | --- |
@@ -501,10 +515,11 @@ $ <eq-5-11>
 #captab-noted(
   caption: [外部基线与内部消融在8类粗归因、11类细分及经验误报上的对比],
   label: <tab-ch5-5>,
-  columns: (22.5%, 14.5%, 14.5%, 14.5%, 9.5%, 9.5%, 1fr),
+  placement: bottom,
+  columns: (23.2%, 14.3%, 14.3%, 14.3%, 9.2%, 9.2%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
-  size: 8.8pt,
-  inset: (x: 1.8pt, y: 3.4pt),
+  size: zh(5.5),
+  inset: (x: 1.5pt, y: 3.0pt),
   note: [注：a) 外部基线接入第一级状态、同窗并在 $cal(D)_"dev"$ 调阈，“--”表示无第三级细分；b) 按 #ref(<eqt:eq-2-9>) 在 133 个评估阶段（单故障 66+复合可评 47+留出 20）核算：完整法与关闭第三级前两级一致，非空均为 $64 + 46 + 1 = 111 "/" 133$（覆盖 83.5%、拒答 22/133），粗错 $2 + 3 + 1 = 6 "/" 111$（5.4%，区别于单故障细分错 4/64=6.3%）；c) 其余 9 行仅报告阶段级汇总错误率，未单列非空预测与拒答样本数，须依 #ref(<eqt:eq-2-9>) 与全样本命中率联合判读，不得单凭条件错误率升降判优劣。],
 )[
   | *诊断方法与配置* | *8类粗归因率* | *11类细分率* | *两段均正确* | *健康误报* | *外扰误认* | *阶段非空错误率* |
@@ -523,9 +538,10 @@ $ <eq-5-11>
 ]
 
 #capfig(
-  image("../figures/ch5_exp_results.pdf", width: 99%),
+  image("../figures/ch5_exp_results.pdf", width: 94%),
   caption: [基线消融与 11 类场景诊断分布（图 (a) 留出拒答率以 20 份无库内根因留出为分母，本文 19/20=95.0% 与 #ref(<tab-ch5-5>) 误报 1/20 互补；图 (b) 为 11 类单故障逐类分布）],
   label: <fig-ch5-7>,
+  placement: bottom,
 )
 
 其次，正常块分位校准有效抑制了重尾误报。在 $20$ 份无库内根因留出对照（$10$ 健康与 $10$ 库外干扰）中，本文安全拒答 $19 "/" 20$（$95.0\%$）：健康误报 $0 "/" 10$，外扰仅客户端自限速诱发零窗口重传误认 $1 "/" 10$；#ref(<fig-ch5-7>);(a) 所示留出安全拒答率为 $19 "/" 20$（$95.0\%$），与 #ref(<tab-ch5-5>) 的留出误报率 $1 "/" 20$（$5.0\%$）互补。相比之下，高斯 $3 sigma$ 触发 $3 "/" 10$ 与 $4 "/" 10$ 误报（不一致配对 $6$ 对 $0$，单侧符号检验 $p = 0.0156$，双侧 $p = 0.03125$）。
@@ -539,11 +555,12 @@ $ <eq-5-11>
 #captab(
   caption: [本文完整方法在11类不利场景上的逐类诊断与责任对象定位结果],
   label: <tab-ch5-per-class>,
+  placement: bottom,
   continued-caption: false,
-  columns: (21%, 5.5%, 5.5%, 5.5%, 5.5%, 18%, 1fr),
+  columns: (21.5%, 5.5%, 5.5%, 5.5%, 5.5%, 18.2%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, left + horizon, left + horizon),
-  size: 8.8pt,
-  inset: (x: 1.8pt, y: 3.4pt),
+  size: zh(5.5),
+  inset: (x: 1.5pt, y: 3.0pt),
   hlines: (
     (row: 12, stroke: 0.5pt),
   ),
@@ -573,10 +590,11 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 #captab-noted(
   caption: [四类并发与级联复合场景的主段、后段及同次运行两段均正确结果],
   label: <tab-ch5-6>,
-  columns: (18.5%, 7.5%, 8%, 10%, 33.5%, 1fr),
+  placement: bottom,
+  columns: (19.0%, 7.2%, 7.6%, 10.0%, 34.0%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, left + horizon, left + horizon),
-  size: 8.8pt,
-  inset: (x: 1.8pt, y: 3.4pt),
+  size: zh(5.5),
+  inset: (x: 1.5pt, y: 3.0pt),
   hlines: (
     (row: 5, stroke: 0.5pt),
   ),
@@ -592,9 +610,10 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 ]
 
 #capfig(
-  image("../figures/ch5_cascade_curves.pdf", width: 98%),
+  image("../figures/ch5_cascade_curves.pdf", width: 94%),
   caption: [典型存储转锁阻塞级联案例的跨层归一曲线与子块单因标记/并发份额演化（等待按 $[120, 505] "s"$ 峰值归一平滑；$b_7 tilde.op b_9$ 为 $[360, 390) "/" [390, 420) "/" [420, 452) "s"$，$b_9$ 存 $2.8\%$ 缺口但未达触发门槛，未输出瓶颈份额）],
   label: <fig-ch5-cascade>,
+  placement: bottom,
 )
 
 === 参数敏感性与配对干预验证 <sec:5-5-4>
@@ -606,11 +625,12 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 #captab(
   caption: [校准判别门槛 $alpha$ 对严格细分率、平均候选数及运行级经验误报率的影响],
   label: <tab-ch5-7>,
+  placement: bottom,
   continued-caption: false,
   columns: (19%, 16%, 19%, 16%, 15%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.2pt, y: 3.6pt),
+  inset: (x: 2.2pt, y: 3.0pt),
 )[
   | *校准判别门槛* | *11类细分率* | *单故障平均候选数* | *两段均正确* | *健康经验误报* | *外扰经验误认* |
   | --- | --- | --- | --- | --- | --- |
@@ -621,9 +641,10 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 ]
 
 #capfig(
-  image("../figures/ch5_sensitivity_intervention.pdf", width: 90%),
+  image("../figures/ch5_sensitivity_intervention.pdf", width: 88%),
   caption: [校准门槛 $alpha$ 敏感性与三类已知靶点干预损失（图 (a) 留出误报率按 20 份留出计，5% 即 1/20，与拒答 19/20 互补；图 (b) 每类 8 对均值$plus.minus$标准差）],
   label: <fig-ch5-sens-intv>,
+  placement: bottom,
 )
 
 （2）已知靶点配对干预减损评估。本组 24 对覆盖三类已知靶点（基线差小于 $1.8\%$），正基准下要求 $Delta A_h > 0.03$、$Delta E_h > 5.0 "ms"$ 且降幅不低于 $20\%$，建索引耗时计入窗口。#ref(<fig-ch5-sens-intv>);(b) 与 #ref(<tab-ch5-8>) 汇总了各组均值与 $8 "/" 8$ 达标计数；由于仅留存组级均值与达标计数而未记录逐对四门槛最小余量，$p = 1 "/" 256$、Holm $p_"adj" = 3 "/" 256$ 仅作为区组独立假设与已知靶点下的条件减损参考，不据此声称自动盲选修复。
@@ -631,10 +652,11 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 #captab-noted(
   caption: [三类细分子根因（24对共48份运行）的受控配对干预统计检验结果],
   label: <tab-ch5-8>,
-  columns: (22.5%, 12.2%, 12.2%, 13.5%, 25%, 1fr),
+  placement: bottom,
+  columns: (22.0%, 13.4%, 13.4%, 13.5%, 23.2%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2pt, y: 3.6pt),
+  inset: (x: 1.6pt, y: 3.0pt),
   note: [注：本组 24 对干预仅留存组级均值与各组 $8 "/" 8$ 达标计数，未单列逐对四门槛最小余量；$p_"adj" = 3 "/" 256$ 仅作为区组独立假设与已知靶点下的条件减损参考，不据此声称自动盲选修复。],
 )[
   | *子根因与定点修复措施* | *对照损失* | *干预损失* | *平均净降幅* | *受阻子集单次等待变化* | *联合达标($p_"adj"$)* |
@@ -651,10 +673,11 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 #captab-noted(
   caption: [阶段边界时间偏移对单故障细分准确率、复合双段正确率与拒答率的影响],
   label: <tab-ch5-boundary-shift>,
+  placement: bottom,
   columns: (13%, 15%, 15%, 13.5%, 15%, 15%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2pt, y: 3.5pt),
+  inset: (x: 2pt, y: 3.0pt),
   note: [注：仅单端偏移 $t_0$ 或 $t_r$ 且 $t_"off"$ 与真值不变，拒答率包含安全拒答与证据不足。],
 )[
   | *偏移量$Delta t$* | *$t_0$细分率* | *$t_0$双段率* | *$t_0$拒答率* | *$t_r$细分率* | *$t_r$双段率* | *$t_r$拒答率* |
@@ -669,9 +692,10 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 ]
 
 #capfig(
-  image("../figures/ch5_robust_supp.pdf", width: 78%),
+  image("../figures/ch5_robust_supp.pdf", width: 85%),
   caption: [阶段边界时间偏移与连续时段监控缺失下的诊断鲁棒性趋势],
   label: <fig-ch5-robust-supp>,
+  placement: bottom,
 )
 
 （2）监控缺失鲁棒性（#ref(<tab-ch5-missing-robust>)、#ref(<fig-ch5-robust-supp>);(b)）：对 $66$ 份单故障施加 $0\% tilde.op 80\%$ 三类缺失。
@@ -679,10 +703,11 @@ $24$ 份并发与级联复合档案的分阶段评估见 #ref(<tab-ch5-6>)。如
 #captab-noted(
   caption: [不同监控数据缺失比例与缺失模式下的诊断鲁棒性对比],
   label: <tab-ch5-missing-robust>,
+  placement: bottom,
   columns: (24%, 19%, 20%, 18.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 3pt),
+  inset: (x: 2.5pt, y: 2.7pt),
   hlines: (
     (row: 2, stroke: 0.5pt),
     (row: 7, stroke: 0.5pt),
@@ -717,10 +742,11 @@ $20\%$ 以内随机丢点下总体正确率保持在 $87.9\%$ 以上，$50\%$ �
 #captab-noted(
   caption: [四款异构数据库的跨库根因诊断泛化能力对比],
   label: <tab-ch5-crossdb-gen>,
+  placement: none,
   columns: (26.2%, 10.2%, 15.0%, 17.8%, 15.5%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 1.5pt, y: 3.5pt),
+  inset: (x: 1.5pt, y: 3.0pt),
   note: [注：“前两级粗归因”含 MySQL 第一级硬故障 $12$ 份；“第三级细分(严格)”并列已确认命中与完整内部视图确认口径（排除 openGauss $1$ 例锁视图超时待定项，页式合 $17 "/" 20$ 对 $16 "/" 20$）；后三库各测五类共享场景每类 $2$ 份，OceanBase 映射 GV\$OB\_LOCKS 与 GV\$OB\_SQL\_AUDIT。],
 )[
   | *受测数据库与引擎* | *测试样本* | *前两级粗归因* | *第三级细分(严格)* | *唯一对象定位率* | *拒答与证据不足* |
