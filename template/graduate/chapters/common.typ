@@ -25,6 +25,25 @@
   }
 }
 
+// 带图注插图封装：图注紧贴图题下方，小五号左对齐（与 captab-noted 同构，不外包 block 确保稳定收敛）
+#let fig-note(body) = block(
+  above: 6pt,
+  below: 11.8pt,
+  width: 100%,
+  {
+    set par(first-line-indent: 0pt, leading: 5.5pt, justify: true)
+    set text(zh(5.5))
+    body
+  },
+)
+
+#let capfig-noted(note: none, ..args, body) = {
+  capfig(..args, body)
+  if note != none {
+    fig-note(note)
+  }
+}
+
 // 章/节交叉引用辅助函数（避免 Typst 默认 heading supplement 插入“节”字或多余尾随空格）
 #let chref(lbl) = context {
   let el = query(lbl).first()
@@ -44,9 +63,27 @@
 #let AlgIf(cond, ..body) = If(kw1: "若", kw2: "则", kw3: "", cond, ..body)
 #let AlgElse(..body) = Else(kw1: "否则", kw2: "", kw3: "", ..body)
 #let AlgWhile(cond, ..body) = While(kw1: "当", kw2: "时循环：", kw3: "", cond, ..body)
+#let AlgFor(cond, ..body) = For(kw1: "对每个", kw2: "依次执行：", kw3: "", cond, ..body)
 #let AlgReturn(arg) = Line([*返回* #arg])
 
-#let zh-algorithm(title: none, label: none, breakable: false, size: auto, inset: 0.34em, indent: 0.8em, ..body) = {
+#let zh-algorithm(
+  title: none,
+  label: none,
+  breakable: false,
+  size: auto,
+  inset: 0.34em,
+  indent: 0.8em,
+  skip-lines: (),
+  ..body,
+) = {
+  let num-fmt = x => {
+    if x <= 2 or skip-lines.contains(x) {
+      []
+    } else {
+      let skipped = skip-lines.filter(s => s < x and s > 2).len()
+      [#(x - 2 - skipped):]
+    }
+  }
   let alg = {
     if size != auto {
       set text(size: size)
@@ -54,7 +91,7 @@
         title: title,
         inset: inset,
         indent: indent,
-        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        line-numbers-format: num-fmt,
         ..body,
       )
     } else {
@@ -62,7 +99,7 @@
         title: title,
         inset: inset,
         indent: indent,
-        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        line-numbers-format: num-fmt,
         ..body,
       )
     }
@@ -75,7 +112,7 @@
         title: title,
         inset: inset,
         indent: indent,
-        line-numbers-format: x => if x <= 2 { [] } else { [#(x - 2):] },
+        line-numbers-format: num-fmt,
         ..body,
       )
       if label != none { [#a #label] } else { a }
