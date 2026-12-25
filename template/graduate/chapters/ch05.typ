@@ -130,7 +130,7 @@ $ <eq-5-2>
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
   inset: (x: 2.5pt, y: 3.6pt),
-  note: [注：$mu_j$ 为健康窗 $B$ 中位数，$sigma_(B, j) = max(1.4826 op("MAD")_(B, j), epsilon.alt_j)$。第 2 列 3 项均入 #ref(<eqt:eq-5-7>) 证据合成，标 $""^*$ 为主触发门指标（余为辅助指标；饱和度/占用率与 $5 "s"$ 持续计时仅作触发门字段）；主指标块覆盖不足 $80\%$ 时记为触发状态未知，主可判而辅不足 $80\%$ 时转块内最坏上下界。],
+  note: [注：a) $mu_j$ 为健康窗 $B$ 中位数，$sigma_(B, j) = max(1.4826 op("MAD")_(B, j), epsilon.alt_j)$；b) 第 2 列 3 项均入 #ref(<eqt:eq-5-7>) 证据合成，标 $""^*$ 为主触发门指标（余为辅助指标；饱和度/占用率与 $5 "s"$ 持续计时仅作触发门字段）；c) 主指标块覆盖不足 $80\%$ 时记为触发状态未知，主可判而辅不足 $80\%$ 时转块内最坏上下界。],
 )[
   | *候选瓶颈* | *核心跨层标准化监控指标* | *触发条件（$G_(c b) = 1$）* | *关联场景范围* |
   | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ $ d_j (bold(v)_j (t)) = min_(bold(v)' in cal(D)_("tr", j)) norm(bold(v)_j (t) - 
   image("../figures/ch5_ood_fallback.pdf", width: 92%),
   caption: [正常负载联动、正常范围内残差提取与超出训练范围回退示意图],
   label: <fig-ch5-3>,
-  placement: bottom,
+  placement: none,
 )
 
 == 分阶段瓶颈判定与多源损失归因 <sec:5-3>
@@ -273,7 +273,7 @@ $ <eq-5-10>
   columns: (8.5%, 24.5%, 22.5%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 2.2pt, y: 3.6pt),
+  inset: (x: 2.2pt, y: 2.8pt),
   note: [注：$cal(U)_alpha (W)$ 区分两类入集原因——损失权重已知时按 #ref(<eqt:eq-5-8>) 至 #ref(<eqt:eq-5-10>) 先算总覆盖上界 $overline(eta)_c = underline(eta)_c + u_c$ 与证据包络再定态：仅 $overline(eta)_c = 0$ 置证据 $(1, 1)$；$0 < overline(eta)_c < 0.15$ 仍按有效补全输出证据区间并由覆盖不足排除（如权重 $[0.99, 0.01]$ 与未触发或状态未知子块组合输出证据 $[1 "/" 57, 1]$ 并因 $0.01 < 0.15$ 排除，与已触发或状态未知子块组合且首块 $1 "/" 57$ 时 $underline(eta)_c = 0.99 >= 0.15$、$overline(p)_c^"act" approx 0.01772 <= 0.05$ 确认）；损失权重缺失时仅全确知未触发排除，余项暂缓（含双块 $0.20$）。共享权重缺失不会单独产生其他类别确认；步骤 5 并发若缺包、权重缺失或零分母则份额记“不可用”，单因、部分识别或拒答记“--”。],
 )[
   | *顺序* | *集合判定条件* | *阶段诊断状态码* | *实际含义与附加输出规则* |

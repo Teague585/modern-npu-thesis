@@ -87,10 +87,10 @@ $ a = (m, x, u, tau, Phi, kappa) . $ <eq-4-1>
 受测数据库宿主机仅运行独占固定 cgroup 配额的单一数据库容器、低开销执行代理与只读指标探针。如 #ref(<fig-ch4-14>) 所示，CPU 争用、内存挤压与进程信号进入容器内施加。块设备限速、网卡延迟丢包与磁盘占满则在宿主机内核侧实施。当容器内的数据库失去响应时，宿主机仍可通过独立的控制路径撤除限制。
 
 #capfig(
-  image("../figures/fig_a_10.pdf", width: 90%),
+  image("../figures/fig_a_10.pdf", width: 88%),
   caption: [评测系统原型主从分布式部署与容器宿主机分流注入拓扑图],
   label: <fig-ch4-14>,
-  placement: bottom,
+  placement: top,
 )
 
 在此基础上，该原型统一完成了四款代表性异构数据库内核的标准化接入。其中 MySQL 采用 B+ 树原地更新存储，PostgreSQL 采用堆表多版本引擎。openGauss 采用线程池并发架构，OceanBase 在单节点评测中代表采用 LSM-Tree 追加写与后台转储机制的存储内核#cite(<Yang2022OceanBase>)，适配策略见 #ref(<tab-ch4-db-adapt>)。物理快照还原通常保留 PostgreSQL 表对象 OID，但逻辑重建测试表或执行 `TRUNCATE`、`VACUUM FULL` 等表重写操作均会改变底层物理文件号 `relfilenode`。静态写死旧路径极易导致存储故障偏离真实活跃分区。
@@ -100,12 +100,12 @@ $ a = (m, x, u, tau, Phi, kappa) . $ <eq-4-1>
 #captab(
   caption: [四类数据库的核心机制差异与系统原型适配处理],
   label: <tab-ch4-db-adapt>,
-  placement: bottom,
+  placement: none,
   continued-caption: false,
   columns: (16%, 27%, 28%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 3pt, y: 4pt),
+  inset: (x: 3pt, y: 3.0pt),
 )[
   | *受测数据库* | *存储与并发模型* | *驱动装载与路径适配* | *内部监控低开销采集* |
   | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ $ <eq-4-3-decomp>
   image("../figures/ch4_variance_control.pdf", width: 90%),
   caption: [多轮韧性评测中的波动来源与过程控制],
   label: <fig-ch4-variance-loop>,
-  placement: bottom,
+  placement: none,
 )
 
 == 跨轮初态检查与故障核验 <sec:4-3>
@@ -200,6 +200,7 @@ $ <eq-4-5-conformal>
   title: [跨轮初态检查算法],
   label: <alg-ch4-mmd>,
   placement: bottom,
+  inset: 0.25em,
   {
     AlgReq[待检轮健康窗口四维数据$cal(Z)_B^((r))$、正常参照池${cal(Z)_B^((m))}_(m=1)^M$、判定阈值$(eta_"base", alpha_"init", delta_"mmd")$]
     AlgEns[初态合格标记$Phi_"init"^((r)) in {0, 1}$、平均分布距离$S_r^((r))$与距离排名比例$p_"init"^((r))$；若前置检查未通过，则分布距离与排名比例记为未计算]
@@ -249,6 +250,7 @@ $ <eq-4-3>
   title: [故障生效分段核验算法],
   label: <alg-ch4-2>,
   placement: top,
+  inset: 0.30em,
   {
     AlgReq[目标标识、三步检查条件$(Phi_"pre", Phi_"act", Phi_"rel")$、时间槽序列及阈值$(theta_v, theta_p, g_max)$]
     AlgEns[核验结论、汇总指标$(c_v, c_p, L_W, g)$、逐槽记录与撤除恢复标记$Phi_"rel"$]
@@ -271,16 +273,16 @@ $ <eq-4-3>
 
 故障到达撤除时刻后，未断开的持锁连接、未决两阶段提交事务或未卸载的限流规则仍可能残留在环境中污染后续轮次#cite(<Maricq2018Variability>)。为阻断跨轮残留传播，系统设计了 #ref(<fig-ch4-13>) 所示的受控执行状态机。该状态机通过本轮收尾回读核验与下轮开跑前初态复查双重防线确保测试环境洁净。
 
+受控状态机按四个阶段流转。第一阶段在注入前运行：若 S1 环境预检或 S2 跨轮初态检查未通过，立即转入准备失败分支 E1 还原快照重新预热。第二阶段为 S3 观察期，数据库因冲击超时或报错均属正常响应。仅当客户端崩溃或控制链路中断时，系统才转入分支 E2 提前收尾。
+
+第三阶段为 S4 停发收尾，系统按本地执行句柄卸载限流规则、终止辅助会话并回滚未决预备事务。句柄缺失时按故障动作标识反向检索兜底卸载。待回读确认 cgroup 配额、网络队列与锁视图完全复原后，系统才将恢复标记 $Phi_"rel"$ 置为 1。第四阶段为兜底隔离阶段。如果多次幂等清理重试后回读探针仍检出未清除的限流或悬挂会话，状态机立即转入隔离分支 Q1。调度器随即自动挂起后续批量评测队列并封存现场运行日志等待排查，避免带病连续压测。
+
 #capfig(
   image("../figures/fig_a_09.pdf", width: 88%),
   caption: [固定观察时长下的执行状态与收尾分支],
   label: <fig-ch4-13>,
-  placement: bottom,
+  placement: none,
 )
-
-受控状态机按四个阶段流转。第一阶段在注入前运行：若 S1 环境预检或 S2 跨轮初态检查未通过，立即转入准备失败分支 E1 还原快照重新预热。第二阶段为 S3 观察期，数据库因冲击超时或报错均属正常响应。仅当客户端崩溃或控制链路中断时，系统才转入分支 E2 提前收尾。
-
-第三阶段为 S4 停发收尾，系统按本地执行句柄卸载限流规则、终止辅助会话并回滚未决预备事务。句柄缺失时按故障动作标识反向检索兜底卸载。待回读确认 cgroup 配额、网络队列与锁视图完全复原后，系统才将恢复标记 $Phi_"rel"$ 置为 1。第四阶段为兜底隔离阶段。如果多次幂等清理重试后回读探针仍检出未清除的限流或悬挂会话，状态机立即转入隔离分支 Q1。调度器随即自动挂起后续批量评测队列并封存现场运行日志等待排查，避免带病连续压测。
 
 == 低干扰采样与请求耗时核对 <sec:4-4>
 
@@ -336,12 +338,12 @@ $ <eq-4-5>
 #captab(
   caption: [系统原型运行归档文件与下游模块使用关系],
   label: <tab-ch4-4>,
-  placement: bottom,
+  placement: none,
   continued-caption: false,
   columns: (22%, 27%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
   size: zh(5.5),
-  inset: (x: 3pt, y: 4pt),
+  inset: (x: 3pt, y: 3.0pt),
 )[
   | *归档文件类别* | *文件标识与生成模块* | *主要记录内容与下游使用环节* |
   | --- | --- | --- |
@@ -417,9 +419,9 @@ $ <eq-4-13-ci>
 #zh-algorithm(
   title: [动态轮次分配算法],
   label: <alg-ch4-lucb>,
-  placement: top,
+  placement: bottom,
   size: zh(5.5),
-  inset: 0.50em,
+  inset: 0.28em,
   {
     AlgReq[待测数据库${1, dots, D}$（$D >= 2$）、初测与轮次上限$(n_min = 3, n_max)$（总预算$B_max = D n_max$）、序贯参数$alpha_"seq"$、近似持平容差${Delta_("eq", m)}$、收缩模式（固定$lambda_s$或 #ref(<eqt:eq-4-12-adapt>) 自适应$lambda_"shr"$）]
     AlgEns[合格轮次${n_d}$、终止状态标签（“全部比较完成”“池耗尽未决”或“达上限/含冻结及混合未决”）及各对唯一结论]
@@ -742,14 +744,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [OceanBase业务租户不同内存配额下的内存构成（单位：GiB）],
   label: <tab-ch4-ob-mem>,
-  placement: bottom,
+  placement: none,
   columns: (13.6%, 14.6%, 14.6%, 9.6%, 10.0%, 13.2%, 13.0%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon,
   ),
   size: zh(5.5),
-  inset: (x: 1.4pt, y: 2.5pt),
+  inset: (x: 1.4pt, y: 1.7pt),
   note: [注：MemStore 保留按`GV$OB_MEMORY`视图稳态`hold`统计，有效数据内存为 MemStore 保留与 KV Cache 之和。],
 )[
   | *业务租户配额* | *MemStore保留* | *MemStore上限* | *占上限比* | *KV Cache* | *工作区/元数据* | *有效数据内存* | *未分配余量* |
@@ -766,14 +768,14 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [存储I/O受限（读、写各20 MiB/s）及三档租户内存配额下的跨数据库五维评价结果],
   label: <tab-ch4-10>,
-  placement: bottom,
+  placement: none,
   columns: (12.2%, 10.2%, 9.6%, 8.2%, 6.8%, 7.4%, 9.2%, 6.8%, 8.8%, 8.8%, 1fr),
   align: (
     left + horizon, right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
     right + horizon, right + horizon, right + horizon, right + horizon, right + horizon,
   ),
   size: zh(5.5),
-  inset: (x: 1.2pt, y: 2.5pt),
+  inset: (x: 1.2pt, y: 1.7pt),
   hlines: (
     (row: 4, stroke: 0.5pt),
   ),
@@ -794,11 +796,11 @@ $ <eq-4-13-ci>
 #captab-noted(
   caption: [计算受限与网络双向延迟场景下的跨数据库五维评价汇总（各组$n = 5$，超时率均为$0.00\%$）],
   label: <tab-ch4-cpu-net>,
-  placement: top,
+  placement: none,
   columns: (25%, 12%, 11%, 12%, 12%, 16%, 1fr),
   align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
   size: zh(5.5),
-  inset: (x: 2.5pt, y: 2.5pt),
+  inset: (x: 2.5pt, y: 1.7pt),
   hlines: (
     (row: 5, stroke: 0.5pt),
   ),

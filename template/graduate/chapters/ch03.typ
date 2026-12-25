@@ -114,7 +114,7 @@
   image("../figures/ch3_03_complex_response.pdf", width: 94%),
   caption: [复杂响应形态及其过程表示示意图],
   label: <fig-ch3-complex-response>,
-  placement: bottom,
+  placement: none,
 )
 
 === 固定观察窗口与累计损失 <sec:3-2-3>
@@ -129,7 +129,7 @@ $ q(t) = (P(t)) / P_0, quad q_c (t) = min(1, max(0, q(t))), quad A_Omega = 1 / (
   image("../figures/ch3_04_fixed_loss.pdf", width: 96%),
   caption: [固定观察窗口与相对吞吐损失示意图],
   label: <fig-ch3-fixed-loss>,
-  placement: bottom,
+  placement: none,
 )
 
 == 数据库韧性五维评价模型 <sec:3-3>
@@ -375,6 +375,7 @@ $ <eq-3-12-valley>
 #captab(
   caption: [评价参数的配置与默认设置],
   label: <tab-ch3-7>,
+  placement: top,
   continued-caption: false,
   columns: (13.5%, 19%, 32%, 1fr),
   align: (left + horizon, left + horizon, left + horizon, left + horizon),
@@ -420,7 +421,8 @@ $ <eq-3-12-valley>
 #zh-algorithm(
   title: [离线阶段节点联合判定与状态输出算法],
   label: <alg-ch3-1>,
-  placement: bottom,
+  placement: none,
+  inset: 0.48em,
   {
     AlgReq[业务序列${(B_i, P_i, M_i)}$，健康窗$B$，观察窗$Omega = [t_a, t_b)$，延伸$W_"pre"$与 #ref(<tab-ch3-7>) 参数]
     AlgEns[响应段集$cal(R)_"seg"$，剩余记录$cal(U)_"rem"$，基线$(P_0, sigma_B)$及保持率/损失]
@@ -454,7 +456,7 @@ $ <eq-3-12-valley>
   image("../figures/fig_a_06.pdf", width: 88%),
   caption: [离线阶段节点联合判定与状态输出算法流程图],
   label: <fig-ch3-joint-flowchart>,
-  placement: bottom,
+  placement: none,
 )
 
 == 指标离散计算与缺失数据上下界 <sec:3-5>
@@ -470,6 +472,7 @@ $ <eq-3-12-valley>
 #captab(
   caption: [不同观测状态下的指标适用范围],
   label: <tab-ch3-9>,
+  placement: top,
   continued-caption: false,
   columns: (24%, 42%, 1fr),
   align: (left + horizon, left + horizon, left + horizon),
@@ -517,7 +520,7 @@ $ L_"obs" / H_Omega <= A_Omega <= (L_"obs" + H_m) / H_Omega . $ <eq-3-12>
   image("../figures/ch3_15_observation_states.pdf", width: 92%),
   caption: [不同观测状态下的韧性量化示意图],
   label: <fig-ch3-observation-states>,
-  placement: bottom,
+  placement: none,
 )
 
 （2）观察结束未恢复时的耗时下界。至 $t_"end"$ 仍无恢复窗达标时，未来合格窗必收尾于 $t_"end"$ 之后，据此导出 $T_"rec" > t_"end" - t_0$。该下界与跨库可比点值仅在健康参照、20 点有效段与起点均确认，状态为“起点可信”且 $[t_0, t_"end")$ 无缺失时成立。多口径截断核对分独立重估、满窗回顾与在线冻结首锚三轨（空分母误差置空，缺测前缀仅记未恢复），余量定义为全窗恢复耗时减截断下界（起点一致时即全窗确认时刻减截断截止时刻 $t_r^"full" - t_"end"$）。
