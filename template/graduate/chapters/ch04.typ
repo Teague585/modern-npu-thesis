@@ -176,7 +176,8 @@ $ <eq-4-3-decomp>
 规范流程先在合并参照池上对五项指标求中位数 $m_k$ 与最大绝对偏离 $Delta_(max, k) = max_z |z - m_k|$：非常量项采用 $1.4826 op("MAD")_k$ 无量纲化，若 $op("MAD")_k <= epsilon_"tol" = 10^(-12)$ 则改取非零偏离中位数 $s_k^+$；常量项满足 $Delta_(max, k) <= epsilon_"tol"$，待检轮偏离超过 $epsilon_"tol"$ 即直接拦截，否则记 0。随后将标准化 CPU 利用率与写速率等权合成第四维 $tilde(x)_(t, 4) = 1/2 (tilde(u)_(t, "cpu") + tilde(w)_(t, "io"))$，组成四维向量 $tilde(bold(z))_t$。接着汇总参照池无序对平方距离得中位数 $D_"med"^2$ 与最大值 $D_max^2$：普通池取核尺度 $gamma_0 = 1 / D_"med"^2$；若 $D_"med"^2 <= epsilon_"tol"$，全常量池按均值核验返回，非全同零中位池则暂停放行并保留无序均距的科学计数原值。记有效秒数为 $L_r, L_k$，经验距离为：
 
 $
-  hat("MMD")_u^2 (cal(Z)_B^((r)), cal(Z)_B^((k))) &= 2 / (L_r (L_r - 1)) sum_(1 <= i < j <= L_r) k(tilde(bold(z))_i^((r)), tilde(bold(z))_j^((r))) + 2 / (L_k (L_k - 1)) sum_(1 <= i < j <= L_k) k(tilde(bold(z))_i^((k)), tilde(bold(z))_j^((k))) \
+  hat("MMD")_u^2 (cal(Z)_B^((r)), cal(Z)_B^((k))) &= 2 / (L_r (L_r - 1)) sum_(1 <= i < j <= L_r) k(tilde(bold(z))_i^((r)), tilde(bold(z))_j^((r))) \
+  &quad + 2 / (L_k (L_k - 1)) sum_(1 <= i < j <= L_k) k(tilde(bold(z))_i^((k)), tilde(bold(z))_j^((k))) \
   &quad - 2 / (L_r L_k) sum_(i=1)^(L_r) sum_(j=1)^(L_k) k(tilde(bold(z))_i^((r)), tilde(bold(z))_j^((k))) .
 $ <eq-4-4-mmd>
 
@@ -371,7 +372,10 @@ $ <eq-4-10-icc>
 
 （3）单轮排名翻转率（Ranking Inversion Rate，RIR）。该指标度量单次测试顺序相对多轮参考均值顺序发生颠倒的经验比例。预先设定正值工程等效阈值 $Delta_("eq", m)$，多轮均值差不超过该阈值视为处于等效阈值内。均值差超过该阈值的组合定义为超阈数据库对，构成集合 $cal(P)_("sep", m)$。该集合为空集时翻转率记为不适用，非空时单轮排名翻转率 $op("RIR")_m$ 定义为：
 
-$ op("RIR")_m = 1 / (|cal(P)_("sep", m)|) sum_((a, b) in cal(P)_("sep", m)) 1 / (n_a n_b) sum_(i=1)^(n_a) sum_(j=1)^(n_b) bold(1){(Y_(a,i)^((m)) - Y_(b,j)^((m))) (overline(Y)_a^((m)) - overline(Y)_b^((m))) < 0} . $ <eq-4-11-rir>
+$
+  op("RIR")_m &= 1 / (|cal(P)_("sep", m)|) sum_((a, b) in cal(P)_("sep", m)) 1 / (n_a n_b) sum_(i=1)^(n_a) sum_(j=1)^(n_b) \
+  &quad bold(1){(Y_(a,i)^((m)) - Y_(b,j)^((m))) (overline(Y)_a^((m)) - overline(Y)_b^((m))) < 0} .
+$ <eq-4-11-rir>
 
 #ref(<eqt:eq-4-11-rir>) 以同批完整控制 5 轮均值同时筛选 13 对非近似持平库对 $cal(P)_("sep", m)$ 并确定参考方向，故 $op("RIR")_m$ 为样本内参考排序翻转率：325 次交叉配对共享每库底层运行，三阶段顺序叠加亦混入模块次序与交互（4.6.2 节另保存储逐级开关的 $4 "/" 125$ 独立分母与无效档案单模块拦截消融）；若需预测样本外跨批次选库失误率，须在独立新批次预先锁定参照方向与库对后再评估留出运行。
 
@@ -395,11 +399,7 @@ $ <eq-4-12-shrink>
 
 若 $|cal(D)_m^circle.small| < 2$ 则置 $lambda_"shr" = 0$，含右删失库不进入 $cal(D)_m^circle.small$，按删失分支保留无穷端或触发双侧右删失冻结；当 $|cal(D)_m^circle.small| >= 2$ 时，令零方差保底 $caron(s)_(j,m)^2 = max(s_(j,m)^2, 10^(-12))$，记样本方差极比 $hat(r)_m = (max_(j in cal(D)_m^circle.small) caron(s)_(j,m)^2) / (min_(j in cal(D)_m^circle.small) caron(s)_(j,m)^2) >= 1$，自适应收缩权重为：
 
-#[
-  #set math.equation(numbering: (..nums) => [(4-12b)])
-  $ lambda_"shr" (hat(r)_m) = 0.5 / (1 + max(0, hat(r)_m - 2)), $ <eqt:eq-4-12-adapt>
-]
-#counter(math.equation).update(n => n - 1)
+$ lambda_"shr" (hat(r)_m) = 0.5 / (1 + max(0, hat(r)_m - 2)), $ <eq-4-12-adapt>
 
 并同步以 $lambda_"shr" (hat(r)_m)$ 替换 #ref(<eqt:eq-4-12-shrink>) 中的固定 $lambda_s$ 及下文有效自由度权重。例如，两库样本方差同为 $0.0004$ 时 $hat(r)_m = 1 => lambda_"shr" = 0.50$；若样本方差分别为 $0.0200$ 与 $0.0004$，则 $hat(r)_m = 50 => lambda_"shr" = 0.5 "/" 49 approx 0.0102$，接近单库样本方差（仅保留约 $1.02\%$ 的合并方差微弱收缩权重）。
 
