@@ -205,6 +205,13 @@
 // par-indent: "first-line" | "none" | 其它(悬挂/box)。
 #let gb7714-entries-renderer(graduate: false, par-indent: "none") = (entries) => {
   set text(costs: (widow: 0%, orphan: 0%))
+  show: body => if graduate {
+    set text(top-edge: 0.8em, bottom-edge: -0.2em)
+    set par(leading: 8pt, spacing: 8pt)
+    body
+  } else {
+    body
+  }
   let render-one = (entry, punct) => {
     if entry.entry-type == "patent" {
       render-custom-patent(entry, punct)
@@ -212,7 +219,7 @@
       render-custom-conference(entry, graduate: graduate, punct)
     } else if is-other-entry(entry) {
       render-custom-other(entry, punct)
-    } else if entry.entry-type == "standard" {
+    } else if entry.entry-type == "standard" or lower(str(entry.raw-entry-type)) == "standard" {
       render-custom-standard(entry, punct)
     } else {
       entry.labeled-rendered
