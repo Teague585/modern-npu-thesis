@@ -43,15 +43,15 @@
   ),
   abstract: (
     content: [
-      高并发在线事务处理中，数据库系统常面临资源争用、I/O 受限、网络抖动与并发锁阻塞等不利条件，即使进程保持在线，仍易出现吞吐跌落、尾延迟放大及干扰解除后的恢复拖尾。数据库系统韧性是指在给定负载、配置和资源条件下，受扰时维持关键事务处理并在影响减弱或解除后恢复至正常服务水平的能力。现有评价与诊断面临三个关键问题：一是传统在线可用率与稳态均值难以刻画退化过程及恢复拖尾，缺乏采样缺失与未确认恢复情形下的量化方法；二是动态受扰评测易受跨轮初态残留、故障中途失效与压测端采样抖动放大影响，难以兼顾多轮结果的稳定性与跨库测试成本；三是全时段混合归因易将短时波动与恢复期瓶颈转移混为一谈，难以准确解释各阶段的退化成因。
+      高并发在线事务处理中，数据库系统常面临资源争用、输入/输出受限、网络抖动与并发锁阻塞等不利条件，即使进程保持在线，仍易出现吞吐跌落、尾延迟放大及干扰解除后的恢复拖尾。数据库系统韧性是指在给定负载、配置和资源条件下，受扰时维持关键事务处理并在影响减弱或解除后恢复至正常服务水平的能力。现有评价与诊断面临三个关键问题：一是传统在线可用率与稳态均值难以刻画退化过程及恢复拖尾，缺乏采样缺失与未确认恢复下的量化方法；二是动态受扰评测易受跨轮初态残留、故障中途失效与压测端采样抖动放大影响，难以兼顾多轮结果稳定性与跨库测试成本；三是全时段混合归因易将短时波动与恢复期瓶颈转移混为一谈，难以准确解释各阶段退化成因。
 
       针对上述问题，本文围绕数据库韧性量化模型、面向结果稳定的自动化评测方法及阶段感知根因分析展开研究，主要工作如下：
 
       （1）针对问题一，建立五维韧性评价模型及抗噪阶段量化方法。基于独立健康基线与响应阶段，从服务保持能力、响应时效性、低谷承受能力、恢复时间与运行平稳性五个维度刻画受扰过程；结合多检测器投票与原始序列持续恢复条件定位关键节点，给出零吞吐、采样缺失及未确认恢复下的确定性上下界。
 
-      （2）针对问题二，提出面向结果稳定的自动化评测方法并扩展本文自动化评测系统原型 ResBench。统一适配 MySQL、PostgreSQL、OceanBase 与 openGauss 四类数据库；不依赖测试得分筛选数据，通过跨轮初态检查、分段生效核验与请求耗时双重核对消除测试过程误差，使单轮结果稳定可靠，仅对固有波动或难分组合按需补测以稳定给出跨库对比结论。
+      （2）针对问题二，提出面向结果稳定的自动化评测方法并扩展本文自动化评测系统原型 ResBench。统一适配 MySQL、PostgreSQL、OceanBase 与 openGauss 四类数据库；不依赖测试得分筛选数据，通过跨轮初态检查、分段生效核验与请求耗时双重核对消除测试过程误差，使单轮结果可靠，仅对固有波动或难分组合按需补测以稳定给出跨库对比结论。
 
-      （3）针对问题三，提出阶段感知的三级分层因果根因分析方法。面向 11 类不利场景，第一级先行识别进程与满盘硬故障；第二级基于两层结构因果残差分开计算作用损失占比与触发块分位证据，结合采样缺失上下界构造五态判定与安全拒答规则，并在主排序冻结后估计多瓶颈 Shapley 损失参考份额；第三级结合等待图、未决事务与执行视图细分长事务、死锁、2PC、回滚与慢查询。
+      （3）针对问题三，提出阶段感知的三级分层因果根因分析方法。面向 11 类不利场景，第一级识别进程与满盘硬故障；第二级基于两层结构因果残差分开计算作用损失占比与触发块分位证据，结合采样缺失上下界构造五态判定与安全拒答规则，并在主排序冻结后估计多瓶颈 Shapley 损失参考份额；第三级结合等待图、未决事务与执行视图细分长事务、死锁、两阶段提交、回滚与慢查询。
 
       实验表明：360 条含噪轨迹上，阶段量化检出 298/300 次退化并确认 238/240 次恢复，确认恢复的中位误差为 1.0 s。相对同批受控均值，过程控制将 325 次比较的保持率排序翻转由 111 降至 9 次、翻转率由 34.15% 降至 2.77%；异方差仿真刻画了轮次与暂缓判定的权衡。在 208 组故障中，根因诊断识别 60/66 组单一故障成因与 58/66 组阻塞对象，在 24 组复合故障的 23 组参考明确样本中识别 19 组受扰与恢复期瓶颈；跨库测试在页式引擎上识别 17/20 组并确认 16 组，在 OceanBase 上识别 6/10 组，验证适用边界。
     ],
@@ -59,17 +59,17 @@
   ),
   abstract-en: (
     content: [
-      Under high-concurrency OLTP workloads, database systems face resource contention, I/O throttling, network jitter, and lock blocking, suffering throughput drops, tail-latency spikes, and slow recovery even while remaining online. Database system resilience is the ability to sustain critical transactions under disturbance and recover normal service once impacts subside. Three key challenges remain: (i) availability and steady-state averages fail to capture dynamic degradation, recovery tails, missing samples, or unrecovered runs; (ii) dynamic evaluation amplifies cross-run residue, fault drop-off, and driver jitter, straining stability and cost; and (iii) single-window attribution conflates transient noise with recovery-phase bottleneck shifts.
+      Under high-concurrency online transaction processing (OLTP) workloads, database systems face resource contention, input/output (I/O) throttling, network jitter, and lock blocking, suffering throughput drops, tail-latency spikes, and slow recovery even while online. Database resilience denotes sustaining critical transactions under disturbance and restoring normal service afterward. Three gaps persist: (i) availability and steady-state averages miss degradation dynamics, recovery tails, missing samples, and unconfirmed recoveries; (ii) dynamic evaluation amplifies cross-run residue, fault drop-off, and driver jitter, straining stability and cost; and (iii) single-window attribution conflates transient noise with recovery bottleneck shifts.
 
-      To address these issues, this thesis makes three coupled contributions:
+      To address these gaps, this thesis makes three coupled contributions:
 
-      (1) We build a weight-free five-dimensional resilience model across service retention, tail latency, trough floor, recovery time, and stability, with multi-detector voting and sustained recovery checks, deriving deterministic bounds under zero throughput, missing samples, and right-censored recovery.
+      (1) A weight-free five-dimensional resilience model covers service retention, tail latency, trough floor, recovery time, and stability. Multi-detector voting and sustained recovery checks localize transition points and derive deterministic bounds under zero throughput, missing samples, and right-censored recovery.
 
-      (2) We propose outcome-independent process control extending our automated evaluation system prototype ResBench across MySQL, PostgreSQL, OceanBase, and openGauss. Without score filtering, cross-run initial-state checks, slotted enforcement verification, and dual timing accounting suppress process errors while allocating extra runs only to noisy or close pairs.
+      (2) An outcome-independent process-control method extends the automated evaluation system prototype ResBench across MySQL, PostgreSQL, OceanBase, and openGauss. Without score filtering, initial-state checks, slotted enforcement verification, and dual timing accounting suppress process errors while allocating extra runs only to noisy or close pairs.
 
-      (3) We design a phase-aware three-tier causal diagnosis pipeline across 11 fault scenarios: Tier 1 isolates process and disk-full hard faults; Tier 2 uses two-layer structural residuals, block quantile evidence, and missing-data bounds for five-state decisions, abstention, and post-ranking Shapley shares; Tier 3 inspects lock graphs, prepared transactions, and SQL views.
+      (3) A phase-aware three-tier causal diagnosis method handles 11 fault scenarios. Tier 1 isolates process and disk-full hard faults; Tier 2 uses two-layer structural residuals, block quantile evidence, and missing-data bounds for five-state decisions, abstention, and post-ranking Shapley shares; Tier 3 inspects lock graphs, two-phase commit states, and SQL views.
 
-      Controlled tests show phase quantification detects 298/300 degradations and confirms 238/240 recoveries across 360 noisy traces at a 1.0 s median timing error. In 325 comparisons against same-batch controlled means, process control cuts retention rank inversions from 111 to 9, lowering the rate from 34.15% to 2.77%, while heteroscedastic simulations map the trade-off between run budget and deferred decisions. In 208 fault runs, diagnosis identifies 60/66 fine-grained causes and 58/66 blocking objects in single faults, resolves disturbance and recovery bottlenecks in 19 of 23 labeled runs of 24 compound faults, and finds 17/20 page-engine causes with 16 fully confirmed and 6/10 on OceanBase, clarifying cross-engine boundaries.
+      Experiments show phase quantification detects 298/300 degradations and confirms 238/240 recoveries across 360 noisy traces at a 1.0 s median error. Across 325 comparisons against controlled means, process control cuts retention rank inversions from 111 to 9 (34.15% to 2.77%), while heteroscedastic simulations map budget–deferral trade-offs. Across 208 fault runs, diagnosis identifies 60/66 single-fault causes and 58/66 blocking objects, resolves disturbance and recovery bottlenecks in 19 of 23 labeled samples of 24 compound faults, and finds 17/20 page-engine causes (16 confirmed) versus 6/10 on OceanBase, clarifying engine boundaries.
     ],
     keywords: ("Database Systems", "Resilience Quantification", "Result Stability", "Automated Evaluation", "Root Cause Analysis"),
   ),

@@ -11,6 +11,8 @@
   keyword-weight: "regular",
   keyword-sep: none,
   keyword-indent: true,
+  keyword-above: 1em,
+  fixed-leading: none,
   outline-title: none,
   title: none,
   outlined: true,
@@ -25,24 +27,44 @@
     heading(level: 1, outlined: outlined, display-title)
   }
 
-  content
-
-  [
-    #set par(first-line-indent: 0pt)
-    #v(1em)
-    #let indent = if keyword-indent { 2em } else { 0pt }
-    #{
-      let label = if keyword-weight == "bold" {
-        text(font: 字体.黑体混排, weight: "bold")[#keyword-label：]
-      } else {
-        [#h(indent)#text(font: 字体.黑体混排)[#keyword-label]：]
-      }
-      label + (("",) + keywords.intersperse(keyword-sep)).sum()
+  let body-block = {
+    if fixed-leading != none {
+      set text(top-edge: 0.8em, bottom-edge: -0.2em)
+      set par(leading: fixed-leading - 1em, spacing: fixed-leading - 1em)
+      content
+      block(above: fixed-leading + (fixed-leading - 1em), below: 0pt, width: 100%)[
+        #set par(first-line-indent: 0pt)
+        #let indent = if keyword-indent { 2em } else { 0pt }
+        #{
+          let label = if keyword-weight == "bold" {
+            text(font: 字体.黑体混排, weight: "bold")[#keyword-label：]
+          } else {
+            [#h(indent)#text(font: 字体.黑体混排)[#keyword-label]：]
+          }
+          label + (("",) + keywords.intersperse(keyword-sep)).sum()
+        }
+      ]
+    } else {
+      content
+      [
+        #set par(first-line-indent: 0pt)
+        #v(keyword-above)
+        #let indent = if keyword-indent { 2em } else { 0pt }
+        #{
+          let label = if keyword-weight == "bold" {
+            text(font: 字体.黑体混排, weight: "bold")[#keyword-label：]
+          } else {
+            [#h(indent)#text(font: 字体.黑体混排)[#keyword-label]：]
+          }
+          label + (("",) + keywords.intersperse(keyword-sep)).sum()
+        }
+      ]
     }
-
-    #if funding != none [
+    if funding != none [
       #v(1fr)
+      #let indent = if keyword-indent { 2em } else { 0pt }
       #text(zh(5))[#h(indent)#funding]
     ]
-  ]
+  }
+  body-block
 }

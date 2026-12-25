@@ -103,6 +103,7 @@
       keyword-label: "关键词",
       keyword-sep: if graduate { "；" } else { "，" },
       keyword-indent: graduate,
+      fixed-leading: if graduate { 20pt } else { none },
       outline-title: page-title("abstract", graduate: graduate),
       outlined: graduate,
     )
@@ -113,6 +114,7 @@
       keyword-weight: "bold",
       keyword-sep: if graduate { "; " } else { ", " },
       keyword-indent: false,
+      fixed-leading: if graduate { 20pt } else { none },
       outline-title: "ABSTRACT",
       title: if graduate { [*Abstract*] },
       outlined: graduate,
@@ -123,7 +125,7 @@
       let outline-title = page-title("outline", graduate: graduate, english-writing: english-writing)
       outline-page(
         title: if graduate { outline-title } else { [*#outline-title*] },
-        indent: if not graduate { (0em, 1.8em, 1.3em) } else { (0em, 1.8em, 1.7em) },
+        indent: if not graduate { (0em, 1.8em, 1.3em) } else { (0em, 2em, 2em) },
         weight: if not graduate { ("bold", "regular", "regular") } else { (auto,) },
         fill: if not graduate { ([#repeat(gap: -2pt)[#text(zh(6.5))[·]]],) } else { (repeat([.]),) },
         vspace: if not graduate { (1.25em, 1em) } else { (none,) },
